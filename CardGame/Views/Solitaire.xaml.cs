@@ -23,11 +23,5 @@ namespace CardGame.Views
         {
             InitializeComponent();
         }
-
-        private void buttonRedClick(object sender, RoutedEventArgs e)
-        {
-            var MainWindow = Application.Current.MainWindow as MainWindow;
-            MainWindow?.NavView("Menu");
-        }
     }
 }

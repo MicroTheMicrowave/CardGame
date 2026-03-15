@@ -22,7 +22,9 @@ namespace CardGame.Windows
         {
             InitializeComponent();
             Views.Add("Menu", new Views.MainMenu());
+            Views.Add("Settings", new Views.Settings());
             Views.Add("Solitaire", new Views.Solitaire());
+            //Views.Add("Blackjack", new Views.Blackjack());  // uncomment when blackjack window ~~is impmemented~~ exists
             ScreenHost.Content = Views["Menu"];
         }
         public void NavView(string target)
