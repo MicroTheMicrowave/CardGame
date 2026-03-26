@@ -3,10 +3,19 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:CardGame.Views"
+             xmlns:resources="clr-namespace:CardGame.Resources"
+             xmlns:views="clr-namespace:CardGame.Views"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
+    <!-- <Image Source="{DynamicResource Theme.Playfield.Background}" Stretch="UniformToFill"/> -->
     <Grid>
         <Label Content="SOLITAIRE GOES HERE" HorizontalAlignment="Center" Height="119" VerticalAlignment="Center" Width="720" FontSize="72"/>
+        <resources:Card></resources:Card>
+        <!-- add:
+             - 7 tableau piles (connect to Playfield) (fuck this needs actual logic)
+             - 4 foundation piles (connect to DiscardPiles) (4 card sprites)
+             - 1 stock pile (connect to StockPile) (on click draw next card) (can just be a no-logic card tbh until it goes empty, then hide)
+             - spot for drawn card (is card)
+        -->
     </Grid>
 </UserControl>
