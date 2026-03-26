@@ -182,11 +182,11 @@ namespace CardGame.Views
         }
         private void Navigate_Blackjack(object sender, EventArgs e)
         {
-            // go to blackjack
+            (Application.Current.MainWindow as MainWindow)?.NavView("Blackjack");
         }
         private void Navigate_Settings(object sender, EventArgs e)
         {
-            // go to settings
+            (Application.Current.MainWindow as MainWindow)?.NavView("Settings");
         }
         private void Navigate_Exit(object sender, EventArgs e)
         {
