@@ -7,24 +7,7 @@
              xmlns:resources="clr-namespace:CardGame.Resources"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
-    <Grid>
-        <Grid.Background>
-            <ImageBrush
-                x:Name="BackgroundImage"
-                ImageSource="/Assets/default_background_tile.png"
-                Stretch="None"
-                Viewport="0,0,64,64"
-                ViewportUnits="Absolute"
-                TileMode="FlipXY">
-                <ImageBrush.Transform>
-                    <TransformGroup>
-                        <ScaleTransform ScaleX="0.5" ScaleY="0.5"/>
-                        <TranslateTransform x:Name="BackgroundOffset" X="0" Y="0"/>
-                    </TransformGroup>
-                </ImageBrush.Transform>
-            </ImageBrush>
-        </Grid.Background>
-
+    <Grid Background="{DynamicResource Theme.Playfield.Background}">
         <Label Content="Card Game Collection" HorizontalAlignment="Left" Margin="10,10,0,0" VerticalAlignment="Top" FontFamily="Artifakt Element Heavy" FontSize="32" BorderBrush="Red" Foreground="White" Background="#00000000" Height="55" Width="343"/>
         <StackPanel x:Name="panelNavigation" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,65,0,0" Height="125" Width="200">
 

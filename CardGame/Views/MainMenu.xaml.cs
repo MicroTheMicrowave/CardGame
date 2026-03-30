@@ -1,4 +1,5 @@
 ﻿using CardGame.Windows;
+using CardGame.Resources;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -28,8 +29,20 @@ namespace CardGame.Views
 
         private void InitializeAnimations()
         {
+            TransformGroup transformGroup = (TransformGroup)FindResource("BackgroundTransform");
+            if (transformGroup == null) { return; }
+            
+            _backgroundTranslateTransform = transformGroup.Children.OfType<TranslateTransform>().FirstOrDefault();
+            if (_backgroundTranslateTransform == null) { return; }
+            
+            // Create a new, unfrozen TranslateTransform for animation
+            _backgroundTranslateTransform = new TranslateTransform(_backgroundTranslateTransform.X, _backgroundTranslateTransform.Y);
+            
+            // Replace the frozen transform in the resource with the new animatable one
+            ((TransformGroup)FindResource("BackgroundTransform")).Children[1] = _backgroundTranslateTransform;
+            
             _backgroundScroll = new Storyboard() { RepeatBehavior = RepeatBehavior.Forever };
-
+            
             var backgroundScrollX = new DoubleAnimation
             {
                 From = 0,
@@ -47,15 +60,14 @@ namespace CardGame.Views
                 AutoReverse = false
             };
 
-            Storyboard.SetTarget(backgroundScrollX, BackgroundOffset);
+            Storyboard.SetTarget(backgroundScrollX, _backgroundTranslateTransform);
             Storyboard.SetTargetProperty(backgroundScrollX, new PropertyPath(TranslateTransform.XProperty));
             _backgroundScroll.Children.Add(backgroundScrollX);
-            
-            Storyboard.SetTarget(backgroundScrollY, BackgroundOffset);
+
+            Storyboard.SetTarget(backgroundScrollY, _backgroundTranslateTransform);
             Storyboard.SetTargetProperty(backgroundScrollY, new PropertyPath(TranslateTransform.YProperty));
             _backgroundScroll.Children.Add(backgroundScrollY);
 
-            // start background animation
             _backgroundScroll.Begin();
         }
         private void GameSelectExpand(object sender, RoutedEventArgs e)
@@ -122,8 +134,9 @@ namespace CardGame.Views
         }
         internal class LinearEase : IEasingFunction
         {
-            public double Ease (double time) { return time; }
+            public double Ease(double time) { return time; }
         }
-        Storyboard _backgroundScroll;
+        private TranslateTransform? _backgroundTranslateTransform;
+        private Storyboard _backgroundScroll;
     }
 }
