@@ -1,5 +1,6 @@
 ﻿using CardGame.Windows;
 using CardGame.Resources;
+using CardGame.Windows;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -18,7 +19,7 @@ namespace CardGame.Views
     /// <summary>
     /// Interaction logic for Solitaire.xaml
     /// </summary>
-    public partial class Solitaire : UserControl
+    public partial class Solitaire : UserControl, CardGame.IResettable
     {
         public Solitaire()
         {
@@ -63,5 +64,12 @@ namespace CardGame.Views
         private Card? DrawnCard;
         private Stack<Card>[] PlayField;
         private Tuple<CardSuit, int>[] DiscardPiles;
+    }
+}
+
+        public UserControl Reset()
+        {
+            return new Solitaire();
+        }
     }
 }

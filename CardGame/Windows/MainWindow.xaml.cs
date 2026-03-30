@@ -29,7 +29,32 @@ namespace CardGame.Windows
         }
         public void NavView(string target)
         {
+            // handle special targets (like exit)
+            if (target.StartsWith("INV_"))
+            {
+                switch (target)
+                {
+                    case "INV_EXIT":
+                        Application.Current.Shutdown();
+                        break;
+                }
+            }
+            if (!Views.ContainsKey(target))
+            {
+                throw new ArgumentException($"No view found for target {target}");
+            }
+            // if resettable, reset the view
+            if (Views[target] is CardGame.IResettable resettable)
+            {
+                Views[target] = resettable.Reset();
+            }
             ScreenHost.Content = Views[target];
         }
+
+namespace CardGame
+{
+    public interface IResettable
+    {
+        UserControl Reset();
     }
 }

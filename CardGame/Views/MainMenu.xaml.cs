@@ -25,7 +25,6 @@ namespace CardGame.Views
             InitializeComponent();
             InitializeAnimations();
         }
-        private Dictionary<Button, (Storyboard left, Storyboard right)> _buttonAnimations = new();
 
         private void InitializeAnimations()
         {
@@ -56,65 +55,10 @@ namespace CardGame.Views
             Storyboard.SetTargetProperty(backgroundScrollY, new PropertyPath(TranslateTransform.YProperty));
             _backgroundScroll.Children.Add(backgroundScrollY);
 
-            // lambda to create hover animations for buttons
-            Action<UIElement> lambdaHoverAnimation = (child) =>
-            {
-                if (child is not Button button) return;
-
-                var menuNavigationLeftAnim = new DoubleAnimation
-                {
-                    From = 20,
-                    To = 0,
-                    Duration = TimeSpan.FromSeconds(0.2),
-                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-                    AutoReverse = false
-                };
-                var menuNavigationRightAnim = new DoubleAnimation
-                {
-                    From = 0,
-                    To = 20,
-                    Duration = TimeSpan.FromSeconds(0.2),
-                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-                    AutoReverse = false
-                };
-
-                Storyboard menuNavigationLeft = new Storyboard();
-                Storyboard menuNavigationRight = new Storyboard();
-
-                menuNavigationLeftAnim.AutoReverse = false;
-                menuNavigationRightAnim.AutoReverse = false;
-
-                Storyboard.SetTarget(menuNavigationLeftAnim, button);
-                Storyboard.SetTargetProperty(menuNavigationLeftAnim, new PropertyPath("(UIElement.RenderTransform).(TranslateTransform.X)"));
-                menuNavigationLeft.Children.Add(menuNavigationLeftAnim);
-
-                Storyboard.SetTarget(menuNavigationRightAnim, button);
-                Storyboard.SetTargetProperty(menuNavigationRightAnim, new PropertyPath("(UIElement.RenderTransform).(TranslateTransform.X)"));
-                menuNavigationRight.Children.Add(menuNavigationRightAnim);
-
-                child.RenderTransform = new TranslateTransform(0, 0);
-                _buttonAnimations[button] = (menuNavigationLeft, menuNavigationRight);
-
-                child.MouseEnter += MenuButtonEnterHover;
-                child.MouseLeave += MenuButtonExitHover;
-            };
-            
-            // apply to all main menu buttons
-            foreach (UIElement child in panelNavigation.Children)
-            {
-                lambdaHoverAnimation(child);
-            }
-            // submenu too
-            foreach (UIElement child in GameSubmenu.Children)
-            {
-                lambdaHoverAnimation(child);
-            }
-            // possible future buttons here as well
-
             // start background animation
             _backgroundScroll.Begin();
         }
-        private void GameSelectExpand(object sender, EventArgs e)
+        private void GameSelectExpand(object sender, RoutedEventArgs e)
         {
             if (GameSubmenu.Visibility == Visibility.Collapsed)
             {
@@ -155,7 +99,7 @@ namespace CardGame.Views
                 storyboard.Begin();
             }
         }
-        private void GameSelectCollapse(object sender, EventArgs e)
+        private void GameSelectCollapse(object sender, RoutedEventArgs e)
         {
             if (GameSubmenu.Visibility == Visibility.Visible)
             {
@@ -174,44 +118,6 @@ namespace CardGame.Views
                 storyboard.Children.Add(collapseAnim);
                 storyboard.Completed += (s, e) => GameSubmenu.Visibility = Visibility.Collapsed;
                 storyboard.Begin();
-            }
-        }
-        private void Navigate_Solitaire(object sender, EventArgs e)
-        {
-            (Application.Current.MainWindow as MainWindow)?.NavView("Solitaire");
-        }
-        private void Navigate_Blackjack(object sender, EventArgs e)
-        {
-            (Application.Current.MainWindow as MainWindow)?.NavView("Blackjack");
-        }
-        private void Navigate_Settings(object sender, EventArgs e)
-        {
-            (Application.Current.MainWindow as MainWindow)?.NavView("Settings");
-        }
-        private void Navigate_Exit(object sender, EventArgs e)
-        {
-            Application.Current.MainWindow.Close();
-        }
-        private void MenuButtonEnterHover(object sender, EventArgs e)
-        {
-            if (sender is not Button button) return;
-            button.Background = new SolidColorBrush(Color.FromArgb(255, 255, 128, 128));
-            
-            if (_buttonAnimations.TryGetValue(button, out var anims))
-            {
-                anims.left.Stop();
-                anims.right.Begin();
-            }
-        }
-        private void MenuButtonExitHover(object sender, EventArgs e)
-        {
-            if (sender is not Button button) return;
-            button.Background = new LinearGradientBrush(Color.FromArgb(255, 119, 45, 45), Color.FromArgb(255, 255, 0, 0), 0.0);
-            
-            if (_buttonAnimations.TryGetValue(button, out var anims))
-            {
-                anims.right.Stop();
-                anims.left.Begin();
             }
         }
         internal class LinearEase : IEasingFunction

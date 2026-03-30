@@ -16,11 +16,15 @@ namespace CardGame.Views
     /// <summary>
     /// Interaction logic for Blackjack.xaml
     /// </summary>
-    public partial class Blackjack : UserControl
+    public partial class Blackjack : UserControl, CardGame.IResettable
     {
         public Blackjack()
         {
             InitializeComponent();
+        }
+        public UserControl Reset()
+        {
+            return new Blackjack();
         }
     }
 }
