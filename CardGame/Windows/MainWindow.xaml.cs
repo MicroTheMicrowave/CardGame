@@ -52,6 +52,30 @@ namespace CardGame.Windows
             }
             ScreenHost.Content = Views[target];
         }
+        private void WindowKeyHandler(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Escape)
+            {
+                if (Keyboard.IsKeyDown(Key.LeftShift) || Keyboard.IsKeyDown(Key.RightShift))
+                {
+                    Application.Current.Shutdown();
+                }
+                ReturnToMenuDialog(sender, e);
+            }
+        }
+        private void ReturnToMenuDialog(object sender, KeyEventArgs e)
+        {
+            if (ScreenHost.Content != Views["Menu"])
+            {
+                var result = MessageBox.Show(this, "Return to menu? Unsaved progress will be lost.", "Confirm Return", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                if (result == MessageBoxResult.Yes)
+                {
+                    NavView("Menu");
+                }
+            }
+        }
+    }
+}
 
 namespace CardGame
 {
