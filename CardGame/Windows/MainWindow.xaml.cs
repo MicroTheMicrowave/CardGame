@@ -27,16 +27,17 @@ namespace CardGame.Windows
             Views.Add("Settings", new Views.Settings());
             Views.Add("Solitaire", new Views.Solitaire());
             Views.Add("Blackjack", new Views.Blackjack());
+            KeyDown += WindowKeyHandler;
             ScreenHost.Content = Views["Menu"];
         }
         public void NavView(string target)
         {
             // handle special targets (like exit)
-            if (target.StartsWith("INV_"))
+            if (target.StartsWith("INV_"))  // INVOKE
             {
                 switch (target)
                 {
-                    case "INV_EXIT":
+                    case "INV_EXIT":    // exit the application
                         Application.Current.Shutdown();
                         break;
                 }
@@ -61,6 +62,10 @@ namespace CardGame.Windows
                     Application.Current.Shutdown();
                 }
                 ReturnToMenuDialog(sender, e);
+            }
+            if (e.Key == Key.F11)
+            {
+                // toggle fullscreen (listen i'll do it when i do settings)
             }
         }
         private void ReturnToMenuDialog(object sender, KeyEventArgs e)

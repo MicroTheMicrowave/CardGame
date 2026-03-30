@@ -7,6 +7,7 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <Grid>
-            
+        <Label Content="Settings" HorizontalAlignment="Left" Margin="10,10,0,0" VerticalAlignment="Top" FontFamily="Artifakt Element Heavy" FontSize="26" BorderBrush="Red" Foreground="White" Background="#00000000" Height="46" Width="122"/>
+        
     </Grid>
 </UserControl>

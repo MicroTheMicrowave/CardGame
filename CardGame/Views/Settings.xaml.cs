@@ -22,11 +22,7 @@ namespace CardGame.Views
         {
             InitializeComponent();
         }
-        public void buttonReturnClick(object sender, RoutedEventArgs e)
-        {
-            // save settings
-            // go to main menu (+ play anim)
-        }
+        
         
         /* Settings:
          * - audio
