@@ -1,6 +1,9 @@
 ﻿using CardGame.Resources;
+using CardGame.Views;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Globalization;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -17,35 +20,48 @@ namespace CardGame.Resources
     /// <summary>
     /// Interaction logic for Card.xaml
     /// </summary>
-    public partial class Card : UserControl
+    public partial class Card : UserControl, INotifyPropertyChanged
     {
-        public static readonly DependencyProperty CardDataProperty =
-    DependencyProperty.Register(nameof(CardData), typeof(CardData), typeof(Card),
-        new PropertyMetadata(null, OnCardDataChanged));
-        
         private CardData data;
-        public int Value { get { return data.Value; } private set { data.Value = value; } }
-        public CardSuit Suit { get { return data.Suit; } private set { data.Suit = value; } }
-        public bool isFaceDown { get { return data.isFaceDown; } private set { data.isFaceDown = value; } }
+        public static List<Card> DragStack { get; set; } = new();
+        public static Card? DragSourceCard { get; set; } = null;
+
+        private bool _isDragging = false;
+        private Point _startPoint;
+        private Point _originalLeft, _originalTop;
+        public int Value { get { return data.Value; } set { data.Value = value; OnPropertyChanged(nameof(Value)); } }
+        public CardSuit Suit { get { return data.Suit; } set { data.Suit = value; OnPropertyChanged(nameof(Suit)); } }
+        public bool isFaceDown { get { return data.isFaceDown; } set { data.isFaceDown = value; OnPropertyChanged(nameof(isFaceDown)); } }
+        public bool Color() => data.IsRed;  // true for red, false for black
         public Card()
         {
             InitializeComponent();
+            InitializeMethods();
             data = new CardData();
+            UpdateVisuals();
         }
         public Card(int value, CardSuit suit, bool isfacedown = false)
         {
             InitializeComponent();
+            InitializeMethods();
             data = new CardData(value, suit, isfacedown);
+            UpdateVisuals();
         }
-        private static void OnCardDataChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        public Card(Card card)
         {
-            if (d is Card control)
-            {
-                control.UpdateVisuals();
-            }
+            InitializeComponent();
+            InitializeMethods();
+            data = card.data;
+            UpdateVisuals();
         }
-
-        private void UpdateVisuals()
+        private void InitializeMethods()
+        {
+            PropertyChanged += (s, e) => UpdateVisuals();
+            MouseLeftButtonDown += MousePickUp;
+            MouseMove += MouseMovement;
+            MouseLeftButtonUp += MouseDrop;
+        }
+        public void UpdateVisuals()
         {
             // 0. On null display nothing
             if (data.Equals(null))
@@ -76,7 +92,186 @@ namespace CardGame.Resources
             Part_TopSuit.Source = suitSource;
             Part_BottomSuit.Source = suitSource;
             Part_CenterSuit.Source = suitSource;
+            
+            // 5. Reset horizontal offset
+            Canvas.SetLeft(this, 0);
         }
+        private void MousePickUp(object sender, MouseButtonEventArgs e)
+        {
+            if (isFaceDown) return; // Can't drag face-down cards
+            
+            _isDragging = true;
+            _startPoint = e.GetPosition(this);
+            _originalLeft = new Point(Canvas.GetLeft(this), Canvas.GetTop(this));
+
+            // Build the drag stack (this card + all cards on top in the same pile)
+            BuildDragStack(this);
+            if (DragStack.Count == 0) { _isDragging = false; return; } // Invalid stack, cancel drag
+            Canvas.SetZIndex(this, 100);
+            this.CaptureMouse();
+        }
+        private void MouseMovement(object sender, MouseEventArgs e)
+        {
+            if (!_isDragging) return;
+
+            var currentPosition = e.GetPosition((UIElement)Parent);
+            double offsetX = currentPosition.X - _startPoint.X;
+            double offsetY = currentPosition.Y - _startPoint.Y;
+
+            // Move all cards in the drag stack
+            for (int i = 0; i < DragStack.Count; i++)
+            {
+                var cardUI = DragStack[i];
+                Canvas.SetLeft(cardUI, _originalLeft.X + offsetX);
+                Canvas.SetTop(cardUI, _originalTop.Y + offsetY + (i * 25)); // Maintain cascade
+            }
+        }
+        private void MouseDrop(object sender, MouseButtonEventArgs e)
+        {
+            if (!_isDragging) return;
+            if (DragStack.Count == 0) return;
+            _isDragging = false;
+            this.ReleaseMouseCapture();
+
+            // Find which pile we dropped on
+            var droppedOn = FindDroppedPile(DragStack[0]);
+
+            if (droppedOn != null)
+            {
+                var solitaire = FindParent<Solitaire>(this);
+                solitaire?.HandleCardDrop(DragStack, droppedOn);
+            }
+            else
+            {
+                SnapBackToOriginalPosition();
+            }
+
+            // Reset drag state
+            foreach (var card in DragStack)
+                Canvas.SetZIndex(card, 0);
+            DragStack.Clear();
+            DragSourceCard = null;
+        }
+        private void BuildDragStack(Card clickedCard)
+        {
+            DragStack.Clear();
+            DragSourceCard = clickedCard;
+
+            Solitaire? solitaire = FindParent<Solitaire>(this);
+            if (solitaire == null) return;
+
+            // waste pile override
+            if (solitaire._wasteCards.Contains(this))
+            {
+                DragStack.Add(this);
+                return;
+            }
+
+            for (int i = 0; i < 7; i++)
+            {
+                var pile = solitaire._tableauPiles[i];
+                int cardIndex = pile.IndexOf(this);
+
+                if (cardIndex >= 0)
+                {
+                    Canvas pileContainer = (Canvas)solitaire.FindName($"TableauCards{i}");
+                    if (pileContainer == null) return;
+
+                    // Add the clicked card first
+                    var firstCardUI = pile[cardIndex];
+                    if (firstCardUI != null)
+                    {
+                        DragStack.Add(firstCardUI);
+                        Canvas.SetZIndex(firstCardUI, 100 + cardIndex);
+                    }
+
+                    // Validate and add cards above the clicked one
+                    for (int j = cardIndex + 1; j < pile.Count; j++)
+                    {
+                        var current = pile[j];
+                        var below = pile[j - 1];
+
+                        // Stop if face-down encountered
+                        if (current.isFaceDown) { throw new ArgumentException("Somehow, you got a face-down card on top of a face-up one."); }
+
+                        // Validate sequence: descending rank, alternating color
+                        if (current.Value != below.Value - 1 ||
+                            current.Color() == below.Color())
+                        {
+                            // invalid, clear stack and return
+                            foreach (var card in DragStack)
+                                Canvas.SetZIndex(card, 0);
+                            DragStack.Clear();
+                            return;
+                        }
+                        
+                        DragStack.Add(current);
+                        Canvas.SetZIndex(current, 100 + j);
+                    }
+                    break;
+                }
+            }
+        }
+        private void SnapBackToOriginalPosition()
+        {
+            var solitaire = FindParent<Solitaire>(this);
+            if (solitaire == null) return;
+
+            // Rebuild the source pile to restore original positions
+            var cardModel = DragSourceCard;
+            if (cardModel == null) return;
+
+            for (int i = 0; i < 7; i++)
+            {
+                if (solitaire._tableauPiles[i].Contains(cardModel))
+                {
+                    foreach (Card card in solitaire._tableauPiles[i]) { card.UpdateVisuals(); }
+                    Canvas.SetLeft(this, 0);
+                    Canvas.SetTop(this, solitaire._tableauPiles[i].IndexOf(cardModel) * 20);
+                    break;
+                }
+            }
+        }
+        private Canvas? FindDroppedPile(UIElement card)
+        {
+            // Same collision detection as before
+            var cardBounds = TransformToVisual(Application.Current.MainWindow).TransformBounds(
+                new Rect(0, 0, this.ActualWidth, this.ActualHeight));
+
+            var solitaire = FindParent<Solitaire>(this);
+            if (solitaire == null) return null;
+
+            var piles = new[] {
+            solitaire.WasteCards,
+            solitaire.TableauCards0, solitaire.TableauCards1, solitaire.TableauCards2,
+            solitaire.TableauCards3, solitaire.TableauCards4, solitaire.TableauCards5,
+            solitaire.TableauCards6, 
+            solitaire.FoundationCards0, solitaire.FoundationCards1, 
+            solitaire.FoundationCards2, solitaire.FoundationCards3
+            };
+
+            foreach (var pile in piles)
+            {
+                if (pile == null) continue;
+                var pileBounds = pile.TransformToVisual(Application.Current.MainWindow)
+                    .TransformBounds(new Rect(0, 0, pile.ActualWidth, pile.ActualHeight));
+
+                if (cardBounds.IntersectsWith(pileBounds))
+                    return pile;
+            }
+
+            return null;
+        }
+
+        private T? FindParent<T>(DependencyObject child) where T : DependencyObject
+        {
+            var parent = VisualTreeHelper.GetParent(child);
+            if (parent == null) return null;
+            return parent as T ?? FindParent<T>(parent);
+        }
+        public event PropertyChangedEventHandler? PropertyChanged;
+        protected void OnPropertyChanged(string name) =>
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
     public class CardData
     {
@@ -131,9 +326,9 @@ namespace CardGame.Resources
         Spades = 0b11
     }
 }
-namespace System
+namespace CardGame
 {
-    public partial class Convert
+    public partial class ConvertSuit
     {
         public static CardSuit ToCardSuit(int suit) => suit switch
         {
