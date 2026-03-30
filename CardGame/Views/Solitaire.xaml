@@ -6,16 +6,79 @@
              xmlns:resources="clr-namespace:CardGame.Resources"
              xmlns:views="clr-namespace:CardGame.Views"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
-    <!-- <Image Source="{DynamicResource Theme.Playfield.Background}" Stretch="UniformToFill"/> -->
-    <Grid>
-        <Label Content="SOLITAIRE GOES HERE" HorizontalAlignment="Center" Height="119" VerticalAlignment="Center" Width="720" FontSize="72"/>
-        <resources:Card></resources:Card>
-        <!-- add:
-             - 7 tableau piles (connect to Playfield) (fuck this needs actual logic)
-             - 4 foundation piles (connect to DiscardPiles) (4 card sprites)
-             - 1 stock pile (connect to StockPile) (on click draw next card) (can just be a no-logic card tbh until it goes empty, then hide)
-             - spot for drawn card (is card)
-        -->
+             d:DesignHeight="600" d:DesignWidth="1000">
+
+    <Grid Background="{DynamicResource Theme.Playfield.Background}">
+        <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
+            <Canvas x:Name="PlayfieldCanvas" Margin="20" Width="1000" Height="600">
+
+                <!-- Stock and Waste -->
+                <StackPanel Canvas.Left="0" Canvas.Top="0" Orientation="Horizontal">
+                    <!-- Stock -->
+                    <Border x:Name="StockPile" 
+                        Width="100" Height="140" 
+                        BorderBrush="Gray" BorderThickness="1" 
+                        Background="#40FFFFFF"
+                        CornerRadius="5"
+                        MouseLeftButtonDown="DrawCardFromStock">
+                        <TextBlock Text="🂠" FontSize="40" 
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Foreground="White"/>
+                    </Border>
+
+                    <!-- Waste -->
+                    <Border x:Name="WastePile" 
+                        Width="100" Height="140" 
+                        Margin="15,0,0,0"
+                        BorderBrush="Gray" BorderThickness="1" 
+                        Background="#40FFFFFF"
+                        CornerRadius="5">
+                        <Canvas x:Name="WasteCards" Width="100" Height="140"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- Foundation -->
+                <StackPanel Canvas.Right="0" Canvas.Top="0" Orientation="Horizontal">
+                    <Border x:Name="FoundationPile0" Style="{StaticResource FoundationPileStyle}">
+                        <Canvas x:Name="FoundationCards0"/>
+                    </Border>
+                    <Border x:Name="FoundationPile1" Style="{StaticResource FoundationPileStyle}" Margin="10,0,0,0">
+                        <Canvas x:Name="FoundationCards1"/>
+                    </Border>
+                    <Border x:Name="FoundationPile2" Style="{StaticResource FoundationPileStyle}" Margin="10,0,0,0">
+                        <Canvas x:Name="FoundationCards2"/>
+                    </Border>
+                    <Border x:Name="FoundationPile3" Style="{StaticResource FoundationPileStyle}" Margin="10,0,0,0">
+                        <Canvas x:Name="FoundationCards3"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- Tableau -->
+                <Canvas x:Name="TableauArea" Canvas.Top="180" Canvas.Left="0">
+                    <Border x:Name="TableauPile0" Style="{StaticResource TableauPileStyle}" Canvas.Left="0">
+                        <Canvas x:Name="TableauCards0" Width="100" Height="400"/>
+                    </Border>
+                    <Border x:Name="TableauPile1" Style="{StaticResource TableauPileStyle}" Canvas.Left="115">
+                        <Canvas x:Name="TableauCards1" Width="100" Height="400"/>
+                    </Border>
+                    <Border x:Name="TableauPile2" Style="{StaticResource TableauPileStyle}" Canvas.Left="230">
+                        <Canvas x:Name="TableauCards2" Width="100" Height="400"/>
+                    </Border>
+                    <Border x:Name="TableauPile3" Style="{StaticResource TableauPileStyle}" Canvas.Left="345">
+                        <Canvas x:Name="TableauCards3" Width="100" Height="400"/>
+                    </Border>
+                    <Border x:Name="TableauPile4" Style="{StaticResource TableauPileStyle}" Canvas.Left="460">
+                        <Canvas x:Name="TableauCards4" Width="100" Height="400"/>
+                    </Border>
+                    <Border x:Name="TableauPile5" Style="{StaticResource TableauPileStyle}" Canvas.Left="575">
+                        <Canvas x:Name="TableauCards5" Width="100" Height="400"/>
+                    </Border>
+                    <Border x:Name="TableauPile6" Style="{StaticResource TableauPileStyle}" Canvas.Left="690">
+                        <Canvas x:Name="TableauCards6" Width="100" Height="400"/>
+                    </Border>
+                </Canvas>
+
+            </Canvas>
+        </Viewbox>
     </Grid>
 </UserControl>
