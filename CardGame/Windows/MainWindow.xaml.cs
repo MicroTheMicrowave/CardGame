@@ -9,6 +9,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using CardGame.Resources;
 
 namespace CardGame.Windows
 {
@@ -20,6 +21,7 @@ namespace CardGame.Windows
         readonly Dictionary<string, UserControl> Views = new Dictionary<string, UserControl>();
         public MainWindow()
         {
+            ThemeManager.SetTheme("Default");   // change to last used theme when settings implemented
             InitializeComponent();
             Views.Add("Menu", new Views.MainMenu());
             Views.Add("Settings", new Views.Settings());

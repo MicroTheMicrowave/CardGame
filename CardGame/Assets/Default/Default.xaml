@@ -2,23 +2,56 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     
     <!-- Playfield Background -->
-    <ImageBrush x:Key="Theme.Playfield.Background" ImageSource="/Assets/Default/Playfield/background.png" Stretch="UniformToFill"/>
+	<ImageBrush x:Key="Theme.Playfield.Background"
+				ImageSource="Playfield/background.png"
+				Stretch="None"
+				TileMode="Tile"
+				Viewport="0,0,256,256"
+				ViewportUnits="Absolute">
+		<ImageBrush.Transform>
+			<ScaleTransform ScaleX="0.5" ScaleY="0.5"/>
+		</ImageBrush.Transform>
+	</ImageBrush>
     
     <!-- Empty Pile -->
-    <ImageBrush x:Key="Theme.Playfield.Empty" ImageSource="/Assets/Default/Playfield/empty.png" Stretch="Fill"/>
+    <ImageBrush x:Key="Theme.Playfield.Empty" ImageSource="Playfield/empty.png" Stretch="Fill"/>
 
     <!-- Card Backgrounds -->
-    <ImageBrush x:Key="Theme.Card.Front" ImageSource="/Assets/Default/Card/front.png" Stretch="Fill"/>
-    <ImageBrush x:Key="Theme.Card.Back" ImageSource="/Assets/Default/Card/back.png" Stretch="Fill"/>
+    <ImageBrush x:Key="Theme.Card.Front" ImageSource="Card/front.png" Stretch="Fill"/>
+    <ImageBrush x:Key="Theme.Card.Back" ImageSource="Card/back.png" Stretch="Fill"/>
 
     <!-- Suit Icons (Paths or Images) -->
     <!-- Using Paths is better for scaling, but Images work too -->
-    <ImageSource x:Key="Theme.Suit.Hearts">/Assets/Default/Card/heart.png</ImageSource>
-    <ImageSource x:Key="Theme.Suit.Diamonds">/Assets/Default/Card/diamond.png</ImageSource>
-    <ImageSource x:Key="Theme.Suit.Clubs">/Assets/Default/Card/club.png</ImageSource>
-    <ImageSource x:Key="Theme.Suit.Spades">/Assets/Default/Card/spade.png</ImageSource>
+    <ImageSource x:Key="Theme.Suit.Hearts">Card/heart.png</ImageSource>
+    <ImageSource x:Key="Theme.Suit.Diamonds">Card/diamond.png</ImageSource>
+    <ImageSource x:Key="Theme.Suit.Clubs">Card/club.png</ImageSource>
+    <ImageSource x:Key="Theme.Suit.Spades">Card/spade.png</ImageSource>
 
     <!-- Colors -->
     <SolidColorBrush x:Key="Theme.Color.Red" Color="#D40000"/>
     <SolidColorBrush x:Key="Theme.Color.Black" Color="#000000"/>
+
+    <!-- Base style for all card piles -->
+    <Style x:Key="BasePileStyle" TargetType="Border">
+        <Setter Property="Width" Value="100"/>
+        <Setter Property="Height" Value="140"/>
+        <Setter Property="BorderBrush" Value="Gray"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Background" Value="#40FFFFFF"/>
+        <Setter Property="CornerRadius" Value="5"/>
+        <Setter Property="AllowDrop" Value="True"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+    </Style>
+
+    <!-- Foundation piles (smaller, for building up by suit) -->
+    <Style x:Key="FoundationPileStyle" TargetType="Border" BasedOn="{StaticResource BasePileStyle}">
+        <Setter Property="Background" Value="#30FFFFFF"/>
+        <Setter Property="BorderBrush" Value="#888"/>
+    </Style>
+
+        <!-- Tableau piles (main cascading area) -->
+    <Style x:Key="TableauPileStyle" TargetType="Border" BasedOn="{StaticResource BasePileStyle}">
+        <Setter Property="Background" Value="#20FFFFFF"/>
+        <Setter Property="BorderBrush" Value="#666"/>
+    </Style>
 </ResourceDictionary>
