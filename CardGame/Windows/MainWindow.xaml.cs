@@ -63,6 +63,16 @@ namespace CardGame.Windows
                 }
                 ReturnToMenuDialog(sender, e);
             }
+            if (e.Key == Key.F11)
+            {
+                ToggleFullscreen();
+                if (Keyboard.IsKeyDown(Key.LeftShift) || Keyboard.IsKeyDown(Key.RightShift))
+                {
+                    // restore original window size on Shift + F11
+                    Application.Current.MainWindow.Width = 800;
+                    Application.Current.MainWindow.Height = 450;
+                }
+            }
         }
         private void ReturnToMenuDialog(object sender, KeyEventArgs e)
         {
@@ -73,6 +83,21 @@ namespace CardGame.Windows
                 {
                     NavView("Menu");
                 }
+            }
+        }
+        public void ToggleFullscreen()
+        {
+            if (Application.Current.MainWindow == null) return;
+            // toggle between maximized and fullscreen
+            if (Application.Current.MainWindow.WindowState == WindowState.Maximized)
+            {
+                Application.Current.MainWindow.WindowStyle = WindowStyle.SingleBorderWindow;
+                Application.Current.MainWindow.WindowState = WindowState.Normal;
+            }
+            else
+            {
+                Application.Current.MainWindow.WindowStyle = WindowStyle.None;
+                Application.Current.MainWindow.WindowState = WindowState.Maximized;
             }
         }
     }
