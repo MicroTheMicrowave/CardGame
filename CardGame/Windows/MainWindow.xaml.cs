@@ -20,15 +20,22 @@ namespace CardGame.Windows
     public partial class MainWindow : Window
     {
         readonly Dictionary<string, UserControl> Views = new Dictionary<string, UserControl>();
-        readonly public string saveFilePath;
-        const string saveFolder = "\\MicrowaveCardGame\\Saves\\";  // or use Path.Combine
+        readonly public string appdataPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData) + "\\MicrowaveCardGame\\";
+        readonly public Dictionary<string, string> folders;
         public MainWindow()
         {
-            string appdataPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            if( appdataPath == "") { throw new Exception("Could not find AppData folder path."); }
-            saveFilePath = appdataPath + saveFolder;
-            if (!Directory.Exists(saveFilePath))
-                Directory.CreateDirectory(saveFilePath);
+            // die if appdata not found
+            if ( appdataPath == "") { throw new Exception("Could not find AppData folder path."); }
+            // init folders
+            folders = new()
+            {
+                { "saves", appdataPath + "Saves\\" }
+            };
+            // make folder if not there
+            foreach (var folder in folders.Values)
+            {
+                if (!Directory.Exists(folder)) { Directory.CreateDirectory(folder); }
+            }
             ThemeManager.SetTheme("Default");   // change to last used theme when settings implemented
             InitializeComponent();
             Views.Add("Menu", new Views.MainMenu());
@@ -78,11 +85,11 @@ namespace CardGame.Windows
 
         private void ContinueGame()
         {
-            if (File.Exists(saveFilePath + "autosave.sav"))
+            if (File.Exists(folders["saves"] + "autosave.sav"))
             {
                 try
                 {
-                    using (var stream = new FileStream(saveFilePath + "autosave.sav", FileMode.Open, FileAccess.Read))
+                    using (var stream = new FileStream(folders["saves"] + "autosave.sav", FileMode.Open, FileAccess.Read))
                     {
                         var reader = new BinaryReader(stream);
                         var magic = ReadMagicString(reader);
@@ -91,7 +98,7 @@ namespace CardGame.Windows
                         {
                             case "SAVE_SOLITAIRE_KLONDIKE":
                                 NavView("Solitaire");
-                                ((IContinuable)ScreenHost.Content).LoadGameAsync(saveFilePath + "autosave.sav");
+                                ((IContinuable)ScreenHost.Content).LoadGameAsync(folders["saves"] + "autosave.sav");
                                 break;
                             default:
                                 MessageBox.Show("Unknown save format.", "Load Failed", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -114,13 +121,13 @@ namespace CardGame.Windows
         {
             if (e.Key == Key.Escape)
             {
-                if (ScreenHost.Content is IContinuable continuable)
+                if (ScreenHost.Content is IContinuable continuable) // add "&& Settings.config.autosaveOnExit" when settings implemented
                 {
                     e.Handled = true;  // Prevent default behavior
                     try
                     {
-                        Directory.CreateDirectory(saveFilePath);  // Ensure folder exists
-                        await continuable.SaveGameAsync(saveFilePath + "autosave.sav");
+                        Directory.CreateDirectory(folders["saves"]);  // Ensure folder exists
+                        await continuable.SaveGameAsync(folders["saves"] + "autosave.sav");
                     }
                     catch (Exception ex)
                     {
@@ -148,10 +155,9 @@ namespace CardGame.Windows
         {
             if (ScreenHost.Content != Views["Menu"])
             {
-                var result = MessageBox.Show(this, "Return to menu? Unsaved progress will be lost.", "Confirm Return", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                var result = MessageBox.Show(this, "Return to menu?", "Confirm Return", MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (result == MessageBoxResult.Yes)
                 {
-                    // call Solitaire's game save method
                     NavView("Menu");
                 }
             }
