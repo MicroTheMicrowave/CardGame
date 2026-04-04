@@ -2,6 +2,8 @@
 using CardGame.Windows;
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.IO.Hashing;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Windows;
@@ -20,21 +22,28 @@ namespace CardGame.Views
     /// <summary>
     /// Interaction logic for Solitaire.xaml
     /// </summary>
-    public partial class Solitaire : UserControl, CardGame.IResettable
+    public partial class Solitaire : UserControl, CardGame.IResettable, CardGame.IContinuable
     {
         public readonly List<Card> _stockCards = new();
         public readonly List<Card> _wasteCards = new();
         public readonly List<Card>[] _tableauPiles = new List<Card>[7];
         private readonly List<Canvas> TableauCardList;
 
-        public Solitaire()
+        private DateTime _gameStart;
+        private int Score = 0;
+        private int MoveCount = 0;
+
+        public Solitaire(bool empty = false)
         {
             InitializeComponent();
             TableauCardList = new List<Canvas>
             {
                 TableauCards0, TableauCards1, TableauCards2, TableauCards3, TableauCards4, TableauCards5, TableauCards6
             };
-            InitializePiles();
+            if (!empty)
+            {
+                InitializePiles();
+            }
         }
 
         private void InitializePiles()
@@ -173,6 +182,7 @@ namespace CardGame.Views
 
             // move the thing
             MoveCardStack(dragStack, sourcePile, targetPileIndex);
+            MoveCount++;
             // rerender
             if (targetPileIndex < 7)
             {
@@ -354,9 +364,207 @@ namespace CardGame.Views
 
             return -1;
         }
+        private void Clear()
+        {
+            // clear virtual piles
+            _stockCards.Clear();
+            _wasteCards.Clear();
+            for (int i = 0; i < 7; i++)
+            {
+                _tableauPiles[i].Clear();
+                // clear UI piles
+                TableauCardList[i].Children.Clear();
+            }
+            WasteCards.Children.Clear();
+            // set the empty stock pile visual
+            StockPile.Child = new TextBlock
+            {
+                Text = "🂠",
+                FontSize = 40,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                Foreground = Brushes.White
+            };
+            // deal with the foundations
+            for (int i = 0; i < 4; i++)
+            {
+                Canvas? FoundationPile = (Canvas)FindName($"FoundationCards{i}");
+                if (FoundationPile != null)
+                {
+                    FoundationPile.Children.Clear();
+                }
+            }
+        }
         public UserControl Reset()
         {
             return new Solitaire();
+        }
+        public async Task SaveGameAsync(string filePath)
+        {
+            using var ms = new MemoryStream();
+            using var bw = new BinaryWriter(ms, Encoding.UTF8, leaveOpen: true);
+
+            // wizard handshake (null end not optional)
+            bw.Write(Encoding.ASCII.GetBytes("SAVE_SOLITAIRE_KLONDIKE\0"));
+    
+            // the unimplemented stuff
+            bw.Write(Score);
+            bw.Write(MoveCount);
+            bw.Write(DateTime.UtcNow.Ticks);
+    
+            // COUNT DRACULA CATNIP
+            bw.Write(_stockCards.Count);
+            bw.Write(_wasteCards.Count);
+            foreach (var pile in _tableauPiles) bw.Write(pile.Count);
+
+            // choke on foundation because it has no dataside
+            for(int i = 0; i < 4; i++)
+            {
+                var foundation = (Canvas)FindName($"FoundationCards{i}");
+                bw.Write((byte)foundation.Children.Count);
+            }
+    
+            // meat of the data
+            WritePile(bw, _stockCards);
+            WritePile(bw, _wasteCards);
+            foreach (var pile in _tableauPiles) WritePile(bw, pile);
+    
+            // candy of the data, a.k.a. scientist handshake, a.k.a. checksum
+            byte[] data = ms.ToArray();
+            byte[] crc = Crc32.Hash(data);
+            bw.Write(crc);
+    
+            // don't forget to write the thing
+            await File.WriteAllBytesAsync(filePath, ms.ToArray());
+        }
+        
+        public async Task LoadGameAsync(string filePath)
+        {
+            try // bane of my existence, but we need to catch
+            {
+                if (!File.Exists(filePath))
+                    throw new FileNotFoundException("Save file not found", filePath);
+                
+                var allBytes = await File.ReadAllBytesAsync(filePath);
+                if (allBytes.Length < 23 + 4)
+                    throw new InvalidDataException("Save file is corrupted or too small");
+
+                using var br = new BinaryReader(new MemoryStream(allBytes), Encoding.UTF8, leaveOpen: false);
+
+                // wizard vibe check
+                var magic = Encoding.ASCII.GetString(br.ReadBytes(24));
+                if (magic != "SAVE_SOLITAIRE_KLONDIKE\0")
+                    throw new InvalidDataException($"Wrong save variant: expected Klondike, got '{magic}'");
+
+                // core state
+                // (literally all of this is unimplemented rn but aight)
+                Score = br.ReadInt32();
+                MoveCount = br.ReadInt32();
+                _gameStart = DateTime.UtcNow - TimeSpan.FromTicks(br.ReadInt64());
+
+                // counts (and dukes, and viscounts, and)
+                var stockCount = br.ReadInt32();
+                var wasteCount = br.ReadInt32();
+                var tableauCounts = Enumerable.Range(0, 7).Select(_ => br.ReadInt32()).ToArray();
+                var foundationCounts = Enumerable.Range(0, 4).Select(_ => br.ReadByte()).ToArray();
+
+                // the actual cards
+                var stockCards = ReadPile(br, stockCount);
+                var wasteCards = ReadPile(br, wasteCount);
+                var tableauPiles = tableauCounts.Select(c => ReadPile(br, c)).ToArray();
+
+                // validate checksum
+                int crcOffset = (int)br.BaseStream.Position;
+                uint storedCrc = (uint)br.ReadInt32();
+                uint computedCrc = Crc32.HashToUInt32(allBytes.AsSpan(0, crcOffset));
+                if (storedCrc != computedCrc)
+                    throw new InvalidDataException("Save file checksum mismatch - file may be corrupted");
+
+                Clear(); // clear everything out...
+                // ...and set game state
+                _stockCards.AddRange(stockCards);
+                _wasteCards.AddRange(wasteCards);
+                for (int i = 0; i < 7; i++) { _tableauPiles[i].Clear(); _tableauPiles[i].AddRange(tableauPiles[i]); }
+                RebuildFoundations(foundationCounts);   // tf did i do to choke on the foundations i will never know (this will be a fix branch)
+
+                // sync UI
+                UpdateUI();
+            }
+            catch (FileNotFoundException) { throw; }    // if no file, throw to caller
+            catch (InvalidDataException) { throw; }     // if wrong format, throw to caller
+            catch (IOException ex)                      // if IO died, throw to caller, but with extra info
+            {
+                throw new InvalidOperationException($"Failed to load game from '{filePath}': {ex.Message}", ex);
+            }
+        }
+        
+        private static void WritePile(BinaryWriter bw, IEnumerable<Card> pile)
+        {
+            var cards = pile.Where(c => c != null).ToList();
+            foreach (var card in cards)
+                bw.Write(card.ToByte());
+        }
+
+        private static List<Card> ReadPile(BinaryReader br, int count)
+        {
+            var list = new List<Card>(count);
+            for (int i = 0; i < count; i++)
+            {
+                byte b = br.ReadByte();
+                list.Add(new Card(b));
+            }
+            return list;
+        }
+        private void RebuildFoundations(byte[] foundationCounts)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                Canvas? foundationPile = (Canvas)FindName($"FoundationCards{i}");
+                if (foundationPile != null)
+                {
+                    foundationPile.Children.Clear();
+                    
+                    // Rebuild visual cards based on saved count
+                    for (int j = 0; j < foundationCounts[i]; j++)
+                    {
+                        foundationPile.Children.Add(new Card(j + 1, (CardSuit)i, false));
+                    }
+                }
+            }
+        }
+
+        private void UpdateUI()
+        {
+            // Rebuild stock pile visual
+            StockPile.Child = _stockCards.Count > 0 
+                ? new Card { DataContext = _stockCards.Last() }
+                : new TextBlock
+                {
+                    Text = "🂠",
+                    FontSize = 40,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Foreground = Brushes.White
+                };
+
+            // Rebuild waste pile visual
+            UpdateWastePile();
+
+            // Rebuild tableau piles
+            for (int i = 0; i < 7; i++)
+            {
+                TableauCardList[i].Children.Clear();
+                foreach (var card in _tableauPiles[i])
+                {
+                    TableauCardList[i].Children.Add(card);
+                    Canvas.SetTop(card, _tableauPiles[i].IndexOf(card) * 20);
+                    card.UpdateVisuals();
+                }
+            }
+
+            // add the scores when scores are added (asynchronously) (NOW WITH [Extra Lubricant] YOU [ Little Sponge ]!!!)
+            // ScoreDisplay.Text = Score.ToString();
+            // MoveCountDisplay.Text = MoveCount.ToString();
         }
     }
 }

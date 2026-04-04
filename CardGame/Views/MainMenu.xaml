@@ -28,6 +28,7 @@
         <Label Content="Card Game Collection" HorizontalAlignment="Left" Margin="10,10,0,0" VerticalAlignment="Top" FontFamily="Artifakt Element Heavy" FontSize="32" BorderBrush="Red" Foreground="White" Background="#00000000" Height="55" Width="343"/>
         <StackPanel x:Name="panelNavigation" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,65,0,0" Height="125" Width="200">
 
+            <resources:NavigationButton Content="Continue" Target="INV_CONTINUE" x:Name="ContinueButton"/>
             <resources:NavigationButton Content="Start Game" Click="GameSelectExpand" DisableNavigation="True"/>
             <StackPanel x:Name="GameSubmenu" Visibility="Collapsed" 
                     Margin="25,0,0,0">

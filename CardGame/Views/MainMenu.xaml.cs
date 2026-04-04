@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -24,6 +25,7 @@ namespace CardGame.Views
         {
             InitializeComponent();
             InitializeAnimations();
+            ContinueButton.Visibility = File.Exists(((MainWindow)Application.Current.MainWindow).saveFilePath + "autosave.sav") ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void InitializeAnimations()

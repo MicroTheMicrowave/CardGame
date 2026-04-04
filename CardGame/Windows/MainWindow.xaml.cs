@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -19,8 +20,15 @@ namespace CardGame.Windows
     public partial class MainWindow : Window
     {
         readonly Dictionary<string, UserControl> Views = new Dictionary<string, UserControl>();
+        readonly public string saveFilePath;
+        const string saveFolder = "\\MicrowaveCardGame\\Saves\\";  // or use Path.Combine
         public MainWindow()
         {
+            string appdataPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            if( appdataPath == "") { throw new Exception("Could not find AppData folder path."); }
+            saveFilePath = appdataPath + saveFolder;
+            if (!Directory.Exists(saveFilePath))
+                Directory.CreateDirectory(saveFilePath);
             ThemeManager.SetTheme("Default");   // change to last used theme when settings implemented
             InitializeComponent();
             Views.Add("Menu", new Views.MainMenu());
@@ -40,6 +48,10 @@ namespace CardGame.Windows
                     case "INV_EXIT":
                         Application.Current.Shutdown();
                         break;
+                    case "INV_CONTINUE":
+                        ContinueGame();
+                        return;
+
                 }
             }
             if (!Views.ContainsKey(target))
@@ -53,10 +65,68 @@ namespace CardGame.Windows
             }
             ScreenHost.Content = Views[target];
         }
-        private void WindowKeyHandler(object sender, KeyEventArgs e)
+        private string ReadMagicString(BinaryReader reader)
+        {
+            var sb = new StringBuilder();
+            byte b;
+            while ((b = reader.ReadByte()) != 0)  // Read until null terminator
+            {
+                sb.Append((char)b);
+            }
+            return sb.ToString();
+        }
+
+        private void ContinueGame()
+        {
+            if (File.Exists(saveFilePath + "autosave.sav"))
+            {
+                try
+                {
+                    using (var stream = new FileStream(saveFilePath + "autosave.sav", FileMode.Open, FileAccess.Read))
+                    {
+                        var reader = new BinaryReader(stream);
+                        var magic = ReadMagicString(reader);
+
+                        switch (magic)
+                        {
+                            case "SAVE_SOLITAIRE_KLONDIKE":
+                                NavView("Solitaire");
+                                ((IContinuable)ScreenHost.Content).LoadGameAsync(saveFilePath + "autosave.sav");
+                                break;
+                            default:
+                                MessageBox.Show("Unknown save format.", "Load Failed", MessageBoxButton.OK, MessageBoxImage.Warning);
+                                return;
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Failed to load save: {ex.Message}", "Load Error");
+                }
+            }
+            else
+            {
+                MessageBox.Show(this, "No saved game found.", "Load Failed", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+
+        private async void WindowKeyHandler(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Escape)
             {
+                if (ScreenHost.Content is IContinuable continuable)
+                {
+                    e.Handled = true;  // Prevent default behavior
+                    try
+                    {
+                        Directory.CreateDirectory(saveFilePath);  // Ensure folder exists
+                        await continuable.SaveGameAsync(saveFilePath + "autosave.sav");
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"Failed to save game: {ex.Message}", "Save Error");
+                    }
+                }
                 if (Keyboard.IsKeyDown(Key.LeftShift) || Keyboard.IsKeyDown(Key.RightShift))
                 {
                     Application.Current.Shutdown();
@@ -81,6 +151,7 @@ namespace CardGame.Windows
                 var result = MessageBox.Show(this, "Return to menu? Unsaved progress will be lost.", "Confirm Return", MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (result == MessageBoxResult.Yes)
                 {
+                    // call Solitaire's game save method
                     NavView("Menu");
                 }
             }
@@ -108,5 +179,10 @@ namespace CardGame
     public interface IResettable
     {
         UserControl Reset();
+    }
+    public interface IContinuable
+    {
+        Task SaveGameAsync(string filePath);
+        Task LoadGameAsync(string filePath);
     }
 }
