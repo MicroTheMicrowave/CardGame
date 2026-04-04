@@ -37,7 +37,7 @@
             </StackPanel>
 
             <resources:NavigationButton Content="Settings" Target="Settings"/>
-            <resources:NavigationButton Content="Exit" Target="Exit"/>
+            <resources:NavigationButton Content="Exit" Target="INV_EXIT"/>
 
         </StackPanel>
     </Grid>
