@@ -25,7 +25,7 @@ namespace CardGame.Views
         {
             InitializeComponent();
             InitializeAnimations();
-            ContinueButton.Visibility = File.Exists(((MainWindow)Application.Current.MainWindow).saveFilePath + "autosave.sav") ? Visibility.Visible : Visibility.Collapsed;
+            ContinueButton.Visibility = File.Exists(((MainWindow)Application.Current.MainWindow).folders["saves"] + "autosave.sav") ? Visibility.Visible : Visibility.Collapsed;
         }
         private void InitializeAnimations()
         {
