@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -18,14 +19,14 @@ namespace CardGame.Views
     /// <summary>
     /// Interaction logic for MainMenu.xaml
     /// </summary>
-    public partial class MainMenu : UserControl
+    public partial class MainMenu : UserControl, CardGame.IResettable
     {
         public MainMenu()
         {
             InitializeComponent();
             InitializeAnimations();
+            ContinueButton.Visibility = File.Exists(((MainWindow)Application.Current.MainWindow).saveFilePath + "autosave.sav") ? Visibility.Visible : Visibility.Collapsed;
         }
-
         private void InitializeAnimations()
         {
             _backgroundScroll = new Storyboard() { RepeatBehavior = RepeatBehavior.Forever };
@@ -124,6 +125,11 @@ namespace CardGame.Views
         {
             public double Ease (double time) { return time; }
         }
-        Storyboard _backgroundScroll;
+        Storyboard? _backgroundScroll;
+
+        public UserControl Reset()
+        {
+            return new MainMenu();  // Returns fresh instance with updated visibility
+        }
     }
 }

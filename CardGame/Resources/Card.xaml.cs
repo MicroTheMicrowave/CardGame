@@ -54,6 +54,25 @@ namespace CardGame.Resources
             data = card.data;
             UpdateVisuals();
         }
+        public Card(byte encoded)
+        {
+            InitializeComponent();
+            InitializeMethods();
+            if (encoded != 0)
+            {
+                data = new CardData
+                {
+                    isFaceDown = (encoded & 0x80) != 0,
+                    Value = (encoded >> 2) & 0x0F,
+                    Suit = (CardSuit)(encoded & 0x03)
+                };
+            }
+            else
+            {
+                data = new CardData();
+            }
+            UpdateVisuals();
+        }
         private void InitializeMethods()
         {
             PropertyChanged += (s, e) => UpdateVisuals();
@@ -262,7 +281,6 @@ namespace CardGame.Resources
 
             return null;
         }
-
         private T? FindParent<T>(DependencyObject child) where T : DependencyObject
         {
             var parent = VisualTreeHelper.GetParent(child);
@@ -272,6 +290,15 @@ namespace CardGame.Resources
         public event PropertyChangedEventHandler? PropertyChanged;
         protected void OnPropertyChanged(string name) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        public static byte CardToByte(Card card)
+        {
+            if (card == null) return 0x00; // 0x00 indicates no card
+            byte faceDown = (byte)(card.isFaceDown ? 0x80 : 0x00); // 1 bit for face down, in the highest bit
+            byte value = (byte)((card.Value & 0x0F) << 2); // 4 bits for value (1-13)
+            byte suit = (byte)((byte)card.Suit & 0x03); // 2 bits for suit (0-3)
+            return (byte)(faceDown | value | suit);
+        }
+        public byte ToByte() => CardToByte(this);
     }
     public class CardData
     {
