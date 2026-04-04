@@ -183,6 +183,12 @@ namespace CardGame.Views
             // move the thing
             MoveCardStack(dragStack, sourcePile, targetPileIndex);
             MoveCount++;
+            // when settings are implemented:
+            /* if (Settings.config.autosaveOnMove)
+             * {
+             *      await SaveGameAsync(((MainWindow)System.Windows.Application.Current.MainWindow).folders["saves"] + "autosave.sav");
+             * }
+             */
             // rerender
             if (targetPileIndex < 7)
             {
@@ -213,6 +219,12 @@ namespace CardGame.Views
             if (filledFoundations == 4)
             {
                 var result = MessageBox.Show("Congratulations, you win!\nRestart game?", "Victory!", MessageBoxButton.RetryCancel);
+                // delete autosave
+                var savePath = ((MainWindow)System.Windows.Application.Current.MainWindow).folders["saves"] + "autosave.sav";
+                if (File.Exists(savePath))
+                {
+                    File.Delete(savePath);
+                }
                 // add score saving later
                 switch (result)
                 {
