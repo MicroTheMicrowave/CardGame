@@ -4,18 +4,6 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
         xmlns:local="clr-namespace:CardGame.Resources"
-        mc:Ignorable="d" 
-        d:DesignHeight="25" d:DesignWidth="180"
-        HorizontalAlignment="Left" 
-        Width="180" 
-        Height="25" 
-        Foreground="White" 
-        FontFamily="Artifakt Element Heavy" 
-        FontSize="14">
-    <Button.Background>
-        <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
-            <GradientStop Color="#FF772D2D" Offset="0"/>
-            <GradientStop Color="Red" Offset="1"/>
-        </LinearGradientBrush>
-    </Button.Background>
+        mc:Ignorable="d"
+        Style="{DynamicResource NavigationButton.Style}">
 </Button>
