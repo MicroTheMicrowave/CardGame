@@ -74,7 +74,7 @@ namespace CardGame.Windows
             }
             ScreenHost.Content = Views[target];
         }
-        private string ReadMagicString(BinaryReader reader)
+        public static string ReadMagicString(BinaryReader reader)
         {
             var sb = new StringBuilder();
             byte b;
