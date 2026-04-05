@@ -21,6 +21,7 @@ namespace CardGame.Views
         public GameHistory()
         {
             InitializeComponent();
+            
         }
         public UserControl Reset()
         {
