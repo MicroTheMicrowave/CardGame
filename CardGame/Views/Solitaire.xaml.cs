@@ -76,6 +76,7 @@ namespace CardGame.Views
                 card.isFaceDown = true;
                 _stockCards.Add(card);
             }
+            _gameStart = DateTime.UtcNow;
         }
 
         private void DrawCardFromStock(object sender, MouseButtonEventArgs e)
@@ -218,23 +219,7 @@ namespace CardGame.Views
             }
             if (filledFoundations == 4)
             {
-                var result = MessageBox.Show("Congratulations, you win!\nRestart game?", "Victory!", MessageBoxButton.RetryCancel);
-                // delete autosave
-                var savePath = ((MainWindow)System.Windows.Application.Current.MainWindow).folders["saves"] + "autosave.sav";
-                if (File.Exists(savePath))
-                {
-                    File.Delete(savePath);
-                }
-                // add score saving later
-                switch (result)
-                {
-                    case MessageBoxResult.Retry:
-                        (System.Windows.Application.Current.MainWindow as MainWindow)?.NavView("Solitaire");
-                        break;
-                    case MessageBoxResult.Cancel:
-                        (System.Windows.Application.Current.MainWindow as MainWindow)?.NavView("Menu");
-                        break;
-                }
+                Victory();  // handle victory
             }
         }
 
@@ -375,6 +360,31 @@ namespace CardGame.Views
                     return i;
 
             return -1;
+        }
+
+        private void Victory()
+        {
+            // show victory messagebox
+            var result = MessageBox.Show("Congratulations, you win!\nRestart game?", "Victory!", MessageBoxButton.RetryCancel);
+            // record victory
+            TimeSpan duration = DateTime.UtcNow - _gameStart;
+            GameHistory.LogGame(new GameLogEntry("Solitaire", duration, MoveCount, Score));
+            // delete autosave
+            var savePath = ((MainWindow)System.Windows.Application.Current.MainWindow).folders["saves"] + "autosave.sav";
+            if (File.Exists(savePath))
+            {
+                File.Delete(savePath);
+            }
+            // add score saving later
+            switch (result)
+            {
+                case MessageBoxResult.Retry:
+                    (System.Windows.Application.Current.MainWindow as MainWindow)?.NavView("Solitaire");
+                    break;
+                case MessageBoxResult.Cancel:
+                    (System.Windows.Application.Current.MainWindow as MainWindow)?.NavView("Menu");
+                    break;
+            }
         }
         private void Clear()
         {

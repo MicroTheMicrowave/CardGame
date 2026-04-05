@@ -3,7 +3,7 @@
 ## Solitaire (Klondike)
 
 ### Binary Layout
-1. Magic: 24 bytes `"SAVE_SOLITAIRE_KLONDIKE"` + null terminator
+1. Magic: `"SAVE_SOLITAIRE_KLONDIKE"` + null terminator (24 bytes)
 2. Score: int32 (4 bytes)
 3. MoveCount: int32 (4 bytes)
 4. DurationTicks: int64 (8 bytes) ← `DateTime.UtcNow.Ticks`
@@ -20,3 +20,17 @@
 - `suit`: H = 0b00, D =0b01 , C = 0b10, S = 0b11
 - `isFaceDown`: boolean
 - `0x00` explicitly means "no card"
+---
+## Game History
+
+### Binary Layout
+1. Magic: `"CARDGAME_LOG"` + null terminator (13 bytes)
+2. Entry Count: int32 (4 bytes)
+3. Entry List: entry[count] (18+n bytes)
+
+### Entry (18+n)
+1. Variant Name Length: ushort (2 bytes)
+2. Variant Name: UTF8 (n bytes)
+3. Duration Ticks: int64 (8 bytes)
+4. Moves: int32 (4 bytes)
+5. Score: int32 (4 bytes)
