@@ -56,6 +56,12 @@ namespace CardGame.Resources
         }
         public Card(byte encoded)
         {
+            /* 0bf0vvvvss
+             * f = isFaceDown
+             * v = Value
+             * s = Suit
+             * 0 = unused
+             */
             InitializeComponent();
             InitializeMethods();
             if (encoded != 0)

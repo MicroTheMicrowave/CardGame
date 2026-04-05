@@ -3,7 +3,7 @@
 ## Solitaire (Klondike)
 
 ### Binary Layout
-1. Magic: 23 bytes `"SAVE_SOLITAIRE_KLONDIKE"` (no null terminator)
+1. Magic: 24 bytes `"SAVE_SOLITAIRE_KLONDIKE"` + null terminator
 2. Score: int32 (4 bytes)
 3. MoveCount: int32 (4 bytes)
 4. DurationTicks: int64 (8 bytes) ← `DateTime.UtcNow.Ticks`
