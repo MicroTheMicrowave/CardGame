@@ -73,14 +73,12 @@ namespace CardGame.Resources
         private void HoverEnter(object sender, EventArgs e)
         {
             if (sender is not Button button) return;
-            button.Background = new SolidColorBrush(Color.FromArgb(255, 255, 128, 128));
             animation.Item1.Stop();
             animation.Item2.Begin();
         }
         private void HoverExit(object sender, EventArgs e)
         {
             if (sender is not Button button) return;
-            button.Background = new LinearGradientBrush(Color.FromArgb(255, 119, 45, 45), Color.FromArgb(255, 255, 0, 0), 0.0);
             animation.Item1.Begin();
             animation.Item2.Stop();
         }
