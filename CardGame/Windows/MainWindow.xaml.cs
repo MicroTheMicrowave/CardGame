@@ -40,6 +40,7 @@ namespace CardGame.Windows
             InitializeComponent();
             Views.Add("Menu", new Views.MainMenu());
             Views.Add("Settings", new Views.Settings());
+            Views.Add("History", new Views.GameHistory());
             Views.Add("Solitaire", new Views.Solitaire());
             Views.Add("Blackjack", new Views.Blackjack());
             KeyDown += WindowKeyHandler;
