@@ -24,40 +24,12 @@ namespace CardGame.Views
         public MainMenu()
         {
             InitializeComponent();
-            InitializeAnimations();
+            //InitializeAnimations();   // uncomment when works
             ContinueButton.Visibility = File.Exists(((MainWindow)Application.Current.MainWindow).folders["saves"] + "autosave.sav") ? Visibility.Visible : Visibility.Collapsed;
         }
         private void InitializeAnimations()
         {
-            _backgroundScroll = new Storyboard() { RepeatBehavior = RepeatBehavior.Forever };
-
-            var backgroundScrollX = new DoubleAnimation
-            {
-                From = 0,
-                To = 128,
-                Duration = TimeSpan.FromSeconds(10),
-                EasingFunction = new LinearEase(),
-                AutoReverse = false
-            };
-            var backgroundScrollY = new DoubleAnimation
-            {
-                From = 0,
-                To = 64,
-                Duration = TimeSpan.FromSeconds(10),
-                EasingFunction = new LinearEase(),
-                AutoReverse = false
-            };
-
-            Storyboard.SetTarget(backgroundScrollX, BackgroundOffset);
-            Storyboard.SetTargetProperty(backgroundScrollX, new PropertyPath(TranslateTransform.XProperty));
-            _backgroundScroll.Children.Add(backgroundScrollX);
-            
-            Storyboard.SetTarget(backgroundScrollY, BackgroundOffset);
-            Storyboard.SetTargetProperty(backgroundScrollY, new PropertyPath(TranslateTransform.YProperty));
-            _backgroundScroll.Children.Add(backgroundScrollY);
-
-            // start background animation
-            _backgroundScroll.Begin();
+            // insert the background animation here when it's fixed
         }
         private void GameSelectExpand(object sender, RoutedEventArgs e)
         {
@@ -121,12 +93,6 @@ namespace CardGame.Views
                 storyboard.Begin();
             }
         }
-        internal class LinearEase : IEasingFunction
-        {
-            public double Ease (double time) { return time; }
-        }
-        Storyboard? _backgroundScroll;
-
         public UserControl Reset()
         {
             return new MainMenu();  // Returns fresh instance with updated visibility

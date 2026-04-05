@@ -17,7 +17,6 @@
     <None Remove="Assets\Default\Card\spade.png" />
     <None Remove="Assets\Default\Playfield\background.png" />
     <None Remove="Assets\Default\Playfield\empty.png" />
-    <None Remove="Assets\default_background_tile.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -34,9 +33,6 @@
     <Resource Include="Assets\Default\Default.xaml" />
     <Resource Include="Assets\Default\Playfield\background.png" />
     <Resource Include="Assets\Default\Playfield\empty.png" />
-    <Resource Include="Assets\default_background_tile.png">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </Resource>
   </ItemGroup>
 
   <ItemGroup>
