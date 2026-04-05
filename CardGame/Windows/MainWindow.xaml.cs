@@ -29,7 +29,8 @@ namespace CardGame.Windows
             // init folders
             folders = new()
             {
-                { "saves", appdataPath + "Saves\\" }
+                { "saves", appdataPath + "Saves\\" },
+                { "gamehistory", appdataPath + "History\\" }
             };
             // make folder if not there
             foreach (var folder in folders.Values)

@@ -13,38 +13,56 @@
                FontFamily="{StaticResource Font}"
                FontSize="32"
                Foreground="White"
-               Margin="20,20,0,0">
-            
-        </Label>
+               Margin="20,20,0,0"/>
         <ScrollViewer VerticalScrollBarVisibility="Auto" 
               HorizontalScrollBarVisibility="Disabled"
-              Padding="8">
-            <ItemsControl ItemsSource="{Binding History}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <VirtualizingStackPanel Orientation="Vertical" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
+              Padding="8"
+              Background="#66000000"
+              Margin="20,80,20,50">
+            <Border BorderBrush="White" BorderThickness="3">
+                <Grid Margin="10,10,10,10">
+                    <Label x:Name="EmptyNotify"
+                       Content="Oops! You haven't won any games yet."
+                       Height="auto" Width="auto" 
+                       HorizontalAlignment="Left" VerticalAlignment="Top" 
+                       FontFamily="{StaticResource Font}"
+                       FontSize="18"
+                       Foreground="White"
+                       Margin="10,10,10,10"/>
+                    <ItemsControl x:Name="items"  ItemsSource="{Binding gameLog}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel Orientation="Vertical" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
 
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <StackPanel Orientation="Horizontal" 
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" 
                             Margin="0,4" 
                             Background="Transparent">
-                            <TextBlock Text="{Binding Game}" 
-                                       Width="80" FontSize="13" />
-                            <TextBlock Text="{Binding RealtimeDuration, StringFormat={}{0:mm\\:ss}}" 
-                                       Width="90" FontSize="13" />
-                            <TextBlock Text="{Binding Moves}" 
-                                       Width="50" HorizontalAlignment="Right" FontSize="13" />
-                            <TextBlock Text="{Binding Score, StringFormat={}{0:N0}}" 
-                                       Width="60" HorizontalAlignment="Right" 
-                                       FontSize="14" FontWeight="SemiBold" 
-                                       Foreground="#555" />
-                        </StackPanel>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+                                    <TextBlock Text="{Binding Variant}" 
+                                       FontFamily="{StaticResource Font}" FontSize="13" Foreground="White"
+                                       Width="auto" />
+                                    <TextBlock Width="20"/>
+                                    <TextBlock Text="{Binding Duration, StringFormat={}{0:mm\\:ss}}" 
+                                       FontFamily="{StaticResource Font}" FontSize="13" Foreground="White"
+                                       Width="auto"/>
+                                    <TextBlock Width="20"/>
+                                    <TextBlock Text="{Binding Moves}" 
+                                       FontFamily="{StaticResource Font}" FontSize="13" Foreground="White"
+                                       Width="auto" HorizontalAlignment="Right"/>
+                                    <TextBlock Width="20"/>
+                                    <TextBlock Text="{Binding Score, StringFormat={}{0:N0}}" 
+                                       FontFamily="{StaticResource Font}" FontSize="13" Foreground="White"
+                                       Width="auto" HorizontalAlignment="Right" 
+                                       FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+            </Border>
         </ScrollViewer>
     </Grid>
 </UserControl>
