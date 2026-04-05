@@ -1,4 +1,6 @@
-﻿using System;
+﻿#undef DEBUG_HISTORY_FILLRAND
+
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -11,6 +13,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using CardGame.Resources;
+using CardGame.Views;
 
 namespace CardGame.Windows
 {
@@ -24,6 +27,17 @@ namespace CardGame.Windows
         readonly public Dictionary<string, string> folders;
         public MainWindow()
         {
+            // DEBUG ZONE
+            #if DEBUG_HISTORY_FILLRAND
+            List<CardGame.GameLogEntry> temp = new List<CardGame.GameLogEntry>();
+            Random rand = new();
+            for(int i = 0; i < 20; i++)
+            {
+                temp.Add(new GameLogEntry("Solitaire", new TimeSpan(rand.Next()), rand.Next(), rand.Next()));
+            }
+            GameHistory.Save(appdataPath + "History\\gamehistory.log", temp);
+            #endif
+            // DEBUG ZONE END
             // die if appdata not found
             if ( appdataPath == "") { throw new Exception("Could not find AppData folder path."); }
             // init folders
