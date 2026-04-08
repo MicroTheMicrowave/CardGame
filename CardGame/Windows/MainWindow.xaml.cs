@@ -14,6 +14,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using CardGame.Resources;
 using CardGame.Views;
+using CardGame.Windows;
 
 namespace CardGame.Windows
 {
@@ -192,6 +193,10 @@ namespace CardGame.Windows
                 Application.Current.MainWindow.WindowStyle = WindowStyle.None;
                 Application.Current.MainWindow.WindowState = WindowState.Maximized;
             }
+        }
+        public static MainWindow window()
+        {
+            return (MainWindow)Application.Current.MainWindow;
         }
     }
 }
