@@ -36,6 +36,7 @@ namespace CardGame.Views
             // show empty if empty
             if (gameLog.Count == 0) { EmptyNotify.Visibility = Visibility.Visible; }
             else { EmptyNotify.Visibility = Visibility.Hidden; }
+            KeyDown += KeyHandler;
         }
         public static void LogGame(GameLogEntry logEntry)
         {
@@ -44,6 +45,7 @@ namespace CardGame.Views
             // save to file
             Save(logPath, gameLog.ToList());
         }
+
         public static void Save(string path, IEnumerable<GameLogEntry> entries)
         {
             using var fs = new FileStream(path, FileMode.Create, FileAccess.Write);
@@ -95,6 +97,19 @@ namespace CardGame.Views
                 entries.Add(new GameLogEntry(variant, duration, moves, score));
             }
             return entries;
+        }
+        private static void KeyHandler(object sender, KeyEventArgs e)
+        {
+            // reset score
+            if(Keyboard.IsKeyDown(Key.R) && ( Keyboard.IsKeyDown(Key.LeftShift) || Keyboard.IsKeyDown(Key.RightShift) ))
+            {
+                Save(logPath, new List<GameLogEntry>());
+                gameLog.Clear();
+                foreach (var entry in Load(logPath))
+                {
+                    gameLog.Add(entry);
+                }
+            }
         }
         public UserControl Reset()
         {
