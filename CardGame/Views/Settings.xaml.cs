@@ -22,12 +22,39 @@ namespace CardGame.Views
         {
             InitializeComponent();
         }
+
         public void buttonReturnClick(object sender, RoutedEventArgs e)
         {
-            // save settings
-            // go to main menu (+ play anim)
         }
-        
+
+        public void SetSetting(SettingType setting, object value)
+        {
+            switch (setting)
+            {
+                case SettingType.Theme:
+                    Properties.Settings.Default.Theme = (string)value;
+                    break;
+                case SettingType.VolumeSFX:
+                    Properties.Settings.Default.VolumeSFX = (decimal)value;
+                    break;
+                case SettingType.VolumeMusic:
+                    Properties.Settings.Default.VolumeMusic = (decimal)value;
+                    break;
+                case SettingType.Fullscreen:
+                    Properties.Settings.Default.isFullscreen = (bool)value;
+                    break;
+                default:
+                    throw new ArgumentException("Invalid setting type");
+            }
+        }
+
+        public enum SettingType
+        {
+            Theme,
+            VolumeSFX,
+            VolumeMusic,
+            Fullscreen
+        }
         /* Settings:
          * - audio
          *   - master

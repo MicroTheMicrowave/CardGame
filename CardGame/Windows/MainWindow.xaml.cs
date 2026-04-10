@@ -29,7 +29,7 @@ namespace CardGame.Windows
         public MainWindow()
         {
             // DEBUG ZONE
-            #if DEBUG_HISTORY_FILLRAND
+#if DEBUG_HISTORY_FILLRAND
             List<CardGame.GameLogEntry> temp = new List<CardGame.GameLogEntry>();
             Random rand = new();
             for(int i = 0; i < 20; i++)
@@ -37,10 +37,10 @@ namespace CardGame.Windows
                 temp.Add(new GameLogEntry("Solitaire", new TimeSpan(rand.Next()), rand.Next(), rand.Next()));
             }
             GameHistory.Save(appdataPath + "History\\gamehistory.log", temp);
-            #endif
+#endif
             // DEBUG ZONE END
             // die if appdata not found
-            if ( appdataPath == "") { throw new Exception("Could not find AppData folder path."); }
+            if (appdataPath == "") { throw new Exception("Could not find AppData folder path."); }
             // init folders
             folders = new()
             {
@@ -71,7 +71,7 @@ namespace CardGame.Windows
                 {
                     case "INV_EXIT":
                         Application.Current.Shutdown();
-                        break;
+                        return;
                     case "INV_CONTINUE":
                         ContinueGame();
                         return;
@@ -179,22 +179,29 @@ namespace CardGame.Windows
                 }
             }
         }
-        public void ToggleFullscreen()
+        public static void ToggleFullscreen(FullscreenMode mode = 0)    // default: toggle
         {
             if (Application.Current.MainWindow == null) return;
-            // toggle between maximized and fullscreen
-            if (Application.Current.MainWindow.WindowState == WindowState.Maximized)
+            switch (mode)
             {
-                Application.Current.MainWindow.WindowStyle = WindowStyle.SingleBorderWindow;
-                Application.Current.MainWindow.WindowState = WindowState.Normal;
-            }
-            else
-            {
-                Application.Current.MainWindow.WindowStyle = WindowStyle.None;
-                Application.Current.MainWindow.WindowState = WindowState.Maximized;
+                case FullscreenMode.Fullscreen:
+                    Application.Current.MainWindow.WindowStyle = WindowStyle.None;
+                    Application.Current.MainWindow.WindowState = WindowState.Maximized;
+                    break;
+                case FullscreenMode.Windowed:
+                    Application.Current.MainWindow.WindowStyle = WindowStyle.SingleBorderWindow;
+                    Application.Current.MainWindow.WindowState = WindowState.Normal;
+                    break;
+                case FullscreenMode.Toggle:
+                    // toggle between maximized and fullscreen
+                    if (Application.Current.MainWindow.WindowState == WindowState.Maximized)
+                    { ToggleFullscreen(FullscreenMode.Windowed); }
+                    else
+                    { ToggleFullscreen(FullscreenMode.Fullscreen); }
+                    break;
             }
         }
-        public static MainWindow window()
+        public static MainWindow Window()
         {
             return (MainWindow)Application.Current.MainWindow;
         }
@@ -211,5 +218,11 @@ namespace CardGame
     {
         Task SaveGameAsync(string filePath);
         Task LoadGameAsync(string filePath);
+    }
+    public enum FullscreenMode : int
+    {
+        Toggle = 0,
+        Windowed,
+        Fullscreen,
     }
 }
