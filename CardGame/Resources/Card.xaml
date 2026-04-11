@@ -11,12 +11,12 @@
     <Grid>
         <!-- Face Down Layer -->
         <Border x:Name="Part_Back" 
-                Background="{DynamicResource Theme.Card.Back}" 
+                Background="{DynamicResource Card.Back}" 
                 CornerRadius="4" Visibility="{Binding isFaceDown, Converter={StaticResource BoolToVis}}"/>
 
         <!-- Face Up Layer -->
         <Border x:Name="Part_Front" 
-                Background="{DynamicResource Theme.Card.Front}" 
+                Background="{DynamicResource Card.Front}" 
                 CornerRadius="4" Visibility="{Binding isFaceDown, Converter={StaticResource InverseBoolToVis}}">
 
             <Grid>
