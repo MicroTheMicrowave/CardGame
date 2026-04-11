@@ -4,9 +4,56 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:CardGame.Views"
+             xmlns:resources="clr-namespace:CardGame.Resources"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
-    <Grid>
-            
+    <Grid Background="{DynamicResource Theme.Playfield.Background}">
+        <Label Content="Settings" HorizontalAlignment="Left" Margin="20,20,0,0" VerticalAlignment="Top" FontFamily="{StaticResource Font}" FontSize="32" Foreground="White" Height="auto" Width="auto"/>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" 
+              HorizontalScrollBarVisibility="Disabled"
+              Padding="8"
+              Background="#66000000"
+              Margin="20,80,20,50">
+            <Border BorderBrush="White" BorderThickness="3">
+                <Grid Margin="10,10,10,10">
+                    <StackPanel Orientation="Vertical">
+                        <!-- Theme -->
+                        <StackPanel Orientation="Horizontal" Margin="0,8">
+                            <TextBlock Text="Theme" VerticalAlignment="Center" Margin="0,0,20,0" Foreground="White" FontFamily="{DynamicResource Font}"/>
+                            <ComboBox
+                            Width="150"
+                            ItemsSource="{Binding AvailableThemes}"
+                            SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
+                            VerticalAlignment="Center"/>
+                        </StackPanel>
+                        
+                        <!-- Fullscreen -->
+                        <StackPanel Orientation="Horizontal" Margin="0,8">
+                            <TextBlock Text="Fullscreen" VerticalAlignment="Center" Margin="0,0,20,0" Foreground="White" FontFamily="{DynamicResource Font}"/>
+                            <CheckBox
+                            IsChecked="{Binding IsFullscreen, Mode=TwoWay}" 
+                            VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <!-- Volume SFX -->
+                        <StackPanel Orientation="Horizontal" Margin="0,8">
+                            <TextBlock Text="SFX Volume" VerticalAlignment="Center" Margin="0,0,20,0" Foreground="White" FontFamily="{DynamicResource Font}"/>
+                            <Slider Grid.Column="1" Width="150" 
+                            Value="{Binding VolumeSFX, Mode=TwoWay}" 
+                            VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <!-- Volume Music -->
+                        <StackPanel Orientation="Horizontal" Margin="0,8">
+                            <TextBlock Text="Music Volume" VerticalAlignment="Center" Margin="0,0,20,0" Foreground="White" FontFamily="{DynamicResource Font}"/>
+                            <Slider Width="150" 
+                            Value="{Binding VolumeMusic, Mode=TwoWay}" 
+                            />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </ScrollViewer>
+        <resources:NavigationButton Content="Back" Target="Menu" Margin="20,0,0,20" VerticalAlignment="Bottom"/>
     </Grid>
 </UserControl>

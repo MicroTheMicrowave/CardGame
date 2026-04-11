@@ -52,8 +52,11 @@ namespace CardGame.Windows
             {
                 if (!Directory.Exists(folder)) { Directory.CreateDirectory(folder); }
             }
-            ThemeManager.SetTheme("Default");   // change to last used theme when settings implemented
+            // Load theme from settings
+            ThemeManager.SetTheme(Properties.Settings.Default.Theme);
             InitializeComponent();
+            // Apply fullscreen setting
+            ToggleFullscreen(Properties.Settings.Default.isFullscreen ? FullscreenMode.Fullscreen : FullscreenMode.Windowed);
             Views.Add("Menu", new Views.MainMenu());
             Views.Add("Settings", new Views.Settings());
             Views.Add("History", new Views.GameHistory());
