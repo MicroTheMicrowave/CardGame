@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Text;
 using System.Windows;
 
@@ -7,6 +8,11 @@ namespace CardGame.Resources
 {
     public static class ThemeManager
     {
+        private readonly static List<string> THEMES = new List<string>()
+        {
+            "Default",
+            "Rustic"
+        };
         public static void SetTheme(string themeName)
         {
             var app = Application.Current;
@@ -43,6 +49,11 @@ namespace CardGame.Resources
                 .FirstOrDefault(d => d.Source?.OriginalString.Contains("/Assets/") == true);
 
             return current?.Source?.OriginalString.Split('/')[2] ?? "Default";
+        }
+
+        public static List<string> GetThemes()
+        {
+            return THEMES;
         }
     }
 }
