@@ -28,6 +28,7 @@ namespace CardGame.Views
         {
             InitializeComponent();
             // load from memory
+            gameLog.Clear();
             foreach (var entry in Load(logPath))
             {
                 gameLog.Add(entry);
