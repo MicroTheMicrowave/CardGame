@@ -37,11 +37,11 @@
 				ImageSource="Playfield/background.png"
 				Stretch="None"
 				TileMode="Tile"
-				Viewport="0,0,256,256"
+				Viewport="0,0,1024,1024"
 				ViewportUnits="Absolute">
 		<ImageBrush.Transform>
-			<ScaleTransform ScaleX="0.5" ScaleY="0.5"/>
-		</ImageBrush.Transform>
+            <ScaleTransform ScaleX="2" ScaleY="2"/>
+        </ImageBrush.Transform>
 	</ImageBrush>
 
     <!-- Card Backgrounds -->

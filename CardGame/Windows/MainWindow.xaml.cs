@@ -52,7 +52,7 @@ namespace CardGame.Windows
             {
                 if (!Directory.Exists(folder)) { Directory.CreateDirectory(folder); }
             }
-            ThemeManager.SetTheme("Default");   // change to last used theme when settings implemented
+            ThemeManager.SetTheme("Rustic");   // change to last used theme when settings implemented
             InitializeComponent();
             Views.Add("Menu", new Views.MainMenu());
             Views.Add("Settings", new Views.Settings());
