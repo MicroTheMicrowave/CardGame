@@ -12,19 +12,28 @@ namespace CardGame.Resources
             var app = Application.Current;
             var dictionaries = app.Resources.MergedDictionaries;
 
+            // get the new theme uri
+            Uri newSource;
+            try
+            {
+                newSource = new Uri($"/Assets/{themeName}/{themeName}.xaml", UriKind.Relative);
+            }
+            // if uri invalid, fail gracefully (keep current theme)
+            catch (Exception)
+            {
+                throw;  // catch one when you have the time and figure out how to handle them.
+            }
+
+            // find the new theme
+            var newTheme = new ResourceDictionary { Source = newSource };
+
             // Find and remove the current theme dictionary
             var currentTheme = dictionaries
                 .FirstOrDefault(d => d.Source?.OriginalString.Contains("/Assets/") == true);
-
             if (currentTheme != null)
-                dictionaries.Remove(currentTheme);
+            { dictionaries.Remove(currentTheme); }
 
-            // Add the new theme dictionary
-            var newTheme = new ResourceDictionary
-            {
-                Source = new Uri($"/Assets/{themeName}/{themeName}.xaml", UriKind.Relative)
-            };
-
+            // add the new theme
             dictionaries.Add(newTheme);
         }
 
