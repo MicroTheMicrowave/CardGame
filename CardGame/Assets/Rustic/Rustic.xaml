@@ -2,7 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- Font Family -->
-    <FontFamily x:Key="Font">Artifakt Element Heavy</FontFamily>
+    <FontFamily x:Key="Theme.Font">Artifakt Element Heavy</FontFamily>
 
     <!-- Navigation Button Background -->
     <LinearGradientBrush x:Key="NavigationButton.Background" EndPoint="0.5,1" StartPoint="0.5,0">
@@ -22,7 +22,7 @@
         <Setter Property="Width" Value="180"/>
         <Setter Property="Height" Value="25"/>
         <Setter Property="Foreground" Value="White"/>
-        <Setter Property="FontFamily" Value="{StaticResource Font}"/>
+        <Setter Property="FontFamily" Value="{StaticResource Theme.Font}"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="Background" Value="{StaticResource NavigationButton.Background}"/>
         <Style.Triggers>
@@ -33,7 +33,7 @@
     </Style>
 
     <!-- Playfield Background -->
-	<ImageBrush x:Key="Theme.Playfield.Background"
+	<ImageBrush x:Key="Theme.Background"
 				ImageSource="Playfield/background.png"
 				Stretch="None"
 				TileMode="Tile"
@@ -45,22 +45,22 @@
 	</ImageBrush>
 
     <!-- Card Backgrounds -->
-    <ImageBrush x:Key="Theme.Card.Front" ImageSource="Card/front.png" Stretch="Fill"/>
-    <ImageBrush x:Key="Theme.Card.Back" ImageSource="Card/back.png" Stretch="Fill"/>
+    <ImageBrush x:Key="Card.Front" ImageSource="Card/front.png" Stretch="Fill"/>
+    <ImageBrush x:Key="Card.Back" ImageSource="Card/back.png" Stretch="Fill"/>
 
     <!-- Suit Icons (Paths or Images) -->
     <!-- Using Paths is better for scaling, but Images work too -->
-    <ImageSource x:Key="Theme.Suit.Hearts">Card/heart.png</ImageSource>
-    <ImageSource x:Key="Theme.Suit.Diamonds">Card/diamond.png</ImageSource>
-    <ImageSource x:Key="Theme.Suit.Clubs">Card/club.png</ImageSource>
-    <ImageSource x:Key="Theme.Suit.Spades">Card/spade.png</ImageSource>
+    <ImageSource x:Key="Card.Suit.Hearts">Card/heart.png</ImageSource>
+    <ImageSource x:Key="Card.Suit.Diamonds">Card/diamond.png</ImageSource>
+    <ImageSource x:Key="Card.Suit.Clubs">Card/club.png</ImageSource>
+    <ImageSource x:Key="Card.Suit.Spades">Card/spade.png</ImageSource>
 
     <!-- Colors -->
     <SolidColorBrush x:Key="Theme.Color.Red" Color="#D40000"/>
     <SolidColorBrush x:Key="Theme.Color.Black" Color="#4d4d4d"/>
 
     <!-- Base style for all card piles -->
-    <Style x:Key="BasePileStyle" TargetType="Border">
+    <Style x:Key="Theme.BasePileStyle" TargetType="Border">
         <Setter Property="Width" Value="100"/>
         <Setter Property="Height" Value="140"/>
         <Setter Property="BorderBrush" Value="Gray"/>
@@ -71,14 +71,15 @@
         <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>
 
+    <!-- SOLITAIRE -->
     <!-- Foundation piles (smaller, for building up by suit) -->
-    <Style x:Key="FoundationPileStyle" TargetType="Border" BasedOn="{StaticResource BasePileStyle}">
+    <Style x:Key="Solitaire.FoundationPileStyle" TargetType="Border" BasedOn="{StaticResource Theme.BasePileStyle}">
         <Setter Property="Background" Value="#30FFFFFF"/>
         <Setter Property="BorderBrush" Value="#888"/>
     </Style>
 
-        <!-- Tableau piles (main cascading area) -->
-    <Style x:Key="TableauPileStyle" TargetType="Border" BasedOn="{StaticResource BasePileStyle}">
+    <!-- Tableau piles (main cascading area) -->
+    <Style x:Key="Solitaire.TableauPileStyle" TargetType="Border" BasedOn="{StaticResource Theme.BasePileStyle}">
         <Setter Property="Background" Value="#20FFFFFF"/>
         <Setter Property="BorderBrush" Value="#666"/>
     </Style>

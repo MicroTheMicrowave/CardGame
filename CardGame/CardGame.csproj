@@ -16,7 +16,6 @@
     <None Remove="Assets\Default\Card\heart.png" />
     <None Remove="Assets\Default\Card\spade.png" />
     <None Remove="Assets\Default\Playfield\background.png" />
-    <None Remove="Assets\Default\Playfield\empty.png" />
     <None Remove="Assets\Rustic\Card\back.png" />
     <None Remove="Assets\Rustic\Card\club.png" />
     <None Remove="Assets\Rustic\Card\diamond.png" />
@@ -40,7 +39,6 @@
     <Resource Include="Assets\Default\Card\spade.png" />
     <Resource Include="Assets\Default\Default.xaml" />
     <Resource Include="Assets\Default\Playfield\background.png" />
-    <Resource Include="Assets\Default\Playfield\empty.png" />
     <Resource Include="Assets\Rustic\Card\back.png" />
     <Resource Include="Assets\Rustic\Card\club.png" />
     <Resource Include="Assets\Rustic\Card\diamond.png" />
