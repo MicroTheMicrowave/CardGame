@@ -15,7 +15,7 @@ namespace CardGame.Resources
             // Find and remove the current theme dictionary
             var currentTheme = dictionaries
                 .FirstOrDefault(d => d.Source?.OriginalString.Contains("/Assets/") == true);
-
+            
             if (currentTheme != null)
                 dictionaries.Remove(currentTheme);
 

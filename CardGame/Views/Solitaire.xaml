@@ -8,9 +8,9 @@
              mc:Ignorable="d" 
              d:DesignHeight="600" d:DesignWidth="1000">
 
-    <Grid Background="{DynamicResource Theme.Playfield.Background}">
+    <Grid Background="{DynamicResource Theme.Background}">
         <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
-            <Canvas x:Name="PlayfieldCanvas" Margin="20" Width="1000" Height="600">
+            <Canvas x:Name="PlayfieldCanvas" Margin="20" Width="960" Height="540">
 
                 <!-- Stock and Waste -->
                 <StackPanel Canvas.Left="0" Canvas.Top="0" Orientation="Horizontal">
@@ -39,41 +39,41 @@
 
                 <!-- Foundation -->
                 <StackPanel Canvas.Right="0" Canvas.Top="0" Orientation="Horizontal">
-                    <Border x:Name="FoundationPile0" Style="{StaticResource FoundationPileStyle}">
+                    <Border x:Name="FoundationPile0" Style="{DynamicResource Solitaire.FoundationPileStyle}">
                         <Canvas x:Name="FoundationCards0"/>
                     </Border>
-                    <Border x:Name="FoundationPile1" Style="{StaticResource FoundationPileStyle}" Margin="10,0,0,0">
+                    <Border x:Name="FoundationPile1" Style="{DynamicResource Solitaire.FoundationPileStyle}" Margin="10,0,0,0">
                         <Canvas x:Name="FoundationCards1"/>
                     </Border>
-                    <Border x:Name="FoundationPile2" Style="{StaticResource FoundationPileStyle}" Margin="10,0,0,0">
+                    <Border x:Name="FoundationPile2" Style="{DynamicResource Solitaire.FoundationPileStyle}" Margin="10,0,0,0">
                         <Canvas x:Name="FoundationCards2"/>
                     </Border>
-                    <Border x:Name="FoundationPile3" Style="{StaticResource FoundationPileStyle}" Margin="10,0,0,0">
+                    <Border x:Name="FoundationPile3" Style="{DynamicResource Solitaire.FoundationPileStyle}" Margin="10,0,0,0">
                         <Canvas x:Name="FoundationCards3"/>
                     </Border>
                 </StackPanel>
 
                 <!-- Tableau -->
                 <Canvas x:Name="TableauArea" Canvas.Top="180" Canvas.Left="0">
-                    <Border x:Name="TableauPile0" Style="{StaticResource TableauPileStyle}" Canvas.Left="0">
+                    <Border x:Name="TableauPile0" Style="{DynamicResource Solitaire.TableauPileStyle}" Canvas.Left="0">
                         <Canvas x:Name="TableauCards0" Width="100" Height="400"/>
                     </Border>
-                    <Border x:Name="TableauPile1" Style="{StaticResource TableauPileStyle}" Canvas.Left="115">
+                    <Border x:Name="TableauPile1" Style="{DynamicResource Solitaire.TableauPileStyle}" Canvas.Left="115">
                         <Canvas x:Name="TableauCards1" Width="100" Height="400"/>
                     </Border>
-                    <Border x:Name="TableauPile2" Style="{StaticResource TableauPileStyle}" Canvas.Left="230">
+                    <Border x:Name="TableauPile2" Style="{DynamicResource Solitaire.TableauPileStyle}" Canvas.Left="230">
                         <Canvas x:Name="TableauCards2" Width="100" Height="400"/>
                     </Border>
-                    <Border x:Name="TableauPile3" Style="{StaticResource TableauPileStyle}" Canvas.Left="345">
+                    <Border x:Name="TableauPile3" Style="{DynamicResource Solitaire.TableauPileStyle}" Canvas.Left="345">
                         <Canvas x:Name="TableauCards3" Width="100" Height="400"/>
                     </Border>
-                    <Border x:Name="TableauPile4" Style="{StaticResource TableauPileStyle}" Canvas.Left="460">
+                    <Border x:Name="TableauPile4" Style="{DynamicResource Solitaire.TableauPileStyle}" Canvas.Left="460">
                         <Canvas x:Name="TableauCards4" Width="100" Height="400"/>
                     </Border>
-                    <Border x:Name="TableauPile5" Style="{StaticResource TableauPileStyle}" Canvas.Left="575">
+                    <Border x:Name="TableauPile5" Style="{DynamicResource Solitaire.TableauPileStyle}" Canvas.Left="575">
                         <Canvas x:Name="TableauCards5" Width="100" Height="400"/>
                     </Border>
-                    <Border x:Name="TableauPile6" Style="{StaticResource TableauPileStyle}" Canvas.Left="690">
+                    <Border x:Name="TableauPile6" Style="{DynamicResource Solitaire.TableauPileStyle}" Canvas.Left="690">
                         <Canvas x:Name="TableauCards6" Width="100" Height="400"/>
                     </Border>
                 </Canvas>
