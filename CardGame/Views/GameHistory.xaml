@@ -4,30 +4,27 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:CardGame.Views"
+             xmlns:resources="clr-namespace:CardGame.Resources"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
-    <Grid Background="{StaticResource Theme.Playfield.Background}">
-        <Label Content="History"
+    <Grid Background="{DynamicResource Theme.Background}">
+        <TextBlock Text="History"
                Height="auto" Width="auto" 
                HorizontalAlignment="Left" VerticalAlignment="Top" 
-               FontFamily="{StaticResource Font}"
-               FontSize="32"
-               Foreground="White"
+               Style="{DynamicResource Theme.TitleStyle}"
                Margin="20,20,0,0"/>
         <ScrollViewer VerticalScrollBarVisibility="Auto" 
               HorizontalScrollBarVisibility="Disabled"
               Padding="8"
               Background="#66000000"
-              Margin="20,80,20,50">
+              Margin="20,80,20,60">
             <Border BorderBrush="White" BorderThickness="3">
                 <Grid Margin="10,10,10,10">
-                    <Label x:Name="EmptyNotify"
-                       Content="Oops! You haven't won any games yet."
+                    <TextBlock x:Name="EmptyNotify"
+                       Text="Oops! You haven't won any games yet."
                        Height="auto" Width="auto" 
                        HorizontalAlignment="Left" VerticalAlignment="Top" 
-                       FontFamily="{StaticResource Font}"
-                       FontSize="18"
-                       Foreground="White"
+                       Style="{DynamicResource Theme.TitleStyle}"
                        Margin="10,10,10,10"/>
                     <ItemsControl x:Name="items"  ItemsSource="{Binding gameLog}">
                         <ItemsControl.ItemsPanel>
@@ -39,22 +36,22 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" 
-                            Margin="0,4" 
-                            Background="Transparent">
+                                Margin="0,4" 
+                                Background="Transparent">
                                     <TextBlock Text="{Binding Variant}" 
-                                       FontFamily="{StaticResource Font}" FontSize="13" Foreground="White"
+                                       FontFamily="{DynamicResource Theme.Font}" FontSize="{DynamicResource Theme.Font.Size.Content}" Foreground="White"
                                        Width="auto" />
                                     <TextBlock Width="20"/>
                                     <TextBlock Text="{Binding Duration, StringFormat={}{0:mm\\:ss}}" 
-                                       FontFamily="{StaticResource Font}" FontSize="13" Foreground="White"
+                                       FontFamily="{DynamicResource Theme.Font}" FontSize="{DynamicResource Theme.Font.Size.Content}" Foreground="White"
                                        Width="auto"/>
                                     <TextBlock Width="20"/>
                                     <TextBlock Text="{Binding Moves}" 
-                                       FontFamily="{StaticResource Font}" FontSize="13" Foreground="White"
+                                       FontFamily="{DynamicResource Theme.Font}" FontSize="{DynamicResource Theme.Font.Size.Content}" Foreground="White"
                                        Width="auto" HorizontalAlignment="Right"/>
                                     <TextBlock Width="20"/>
                                     <TextBlock Text="{Binding Score, StringFormat={}{0:N0}}" 
-                                       FontFamily="{StaticResource Font}" FontSize="13" Foreground="White"
+                                       FontFamily="{DynamicResource Theme.Font}" FontSize="{DynamicResource Theme.Font.Size.Content}" Foreground="White"
                                        Width="auto" HorizontalAlignment="Right" 
                                        FontWeight="SemiBold"/>
                                 </StackPanel>
@@ -64,5 +61,7 @@
                 </Grid>
             </Border>
         </ScrollViewer>
+        <resources:NavigationButton Content="Back" Target="Menu"
+        VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="20,0,0,20"/>
     </Grid>
 </UserControl>

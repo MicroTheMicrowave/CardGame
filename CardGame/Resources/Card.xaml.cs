@@ -112,7 +112,7 @@ namespace CardGame.Resources
             Part_BottomValue.Text = data.DisplayValue;
 
             // 4. Set Suit Images
-            var suitKey = $"Theme.Suit.{data.Suit}";
+            var suitKey = $"Card.Suit.{data.Suit}";
             var suitSource = TryFindResource(suitKey) as ImageSource;
             Part_TopSuit.Source = suitSource;
             Part_BottomSuit.Source = suitSource;

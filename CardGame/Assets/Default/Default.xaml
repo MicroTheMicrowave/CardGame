@@ -1,8 +1,20 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:System="clr-namespace:System;assembly=mscorlib">
 
     <!-- Font Family -->
-    <FontFamily x:Key="Font">Artifakt Element Heavy</FontFamily>
+    <FontFamily x:Key="Theme.Font">Fonts/ArtifaktElement-Heavy.ttf#Artifakt Element Heavy</FontFamily>
+    
+    <!-- Font Sizes -->
+    <System:Double x:Key="Theme.Font.Size.Title">32</System:Double>
+    <System:Double x:Key="Theme.Font.Size.Content">14</System:Double>
+
+    <!-- Title Text Style -->
+    <Style x:Key="Theme.TitleStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Theme.Font}"/>
+        <Setter Property="FontSize" Value="{StaticResource Theme.Font.Size.Title}"/>
+        <Setter Property="Foreground" Value="White"/>
+    </Style>
 
     <!-- Navigation Button Background -->
     <LinearGradientBrush x:Key="NavigationButton.Background" EndPoint="0.5,1" StartPoint="0.5,0">
@@ -12,8 +24,8 @@
 
     <!-- Navigation Button Hover  -->
     <LinearGradientBrush x:Key="NavigationButton.Background.Hover" EndPoint="0.5,1" StartPoint="0.5,0">
-        <GradientStop Color="#FF772D2D" Offset="0"/>
-        <GradientStop Color="Red" Offset="1"/>
+        <GradientStop Color="#FF772D2D" Offset="0.3"/>
+        <GradientStop Color="Red" Offset="0.7"/>
     </LinearGradientBrush>
 
     <!-- Style for NavigationButton -->
@@ -22,7 +34,7 @@
         <Setter Property="Width" Value="180"/>
         <Setter Property="Height" Value="25"/>
         <Setter Property="Foreground" Value="White"/>
-        <Setter Property="FontFamily" Value="{StaticResource Font}"/>
+        <Setter Property="FontFamily" Value="{StaticResource Theme.Font}"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="Background" Value="{StaticResource NavigationButton.Background}"/>
         <Style.Triggers>
@@ -32,38 +44,35 @@
         </Style.Triggers>
     </Style>
 
-    <!-- Playfield Background -->
-	<ImageBrush x:Key="Theme.Playfield.Background"
+    <!-- Background -->
+    <ImageBrush x:Key="Theme.Background"
 				ImageSource="Playfield/background.png"
 				Stretch="None"
 				TileMode="Tile"
 				Viewport="0,0,256,256"
 				ViewportUnits="Absolute">
-		<ImageBrush.Transform>
-			<ScaleTransform ScaleX="0.5" ScaleY="0.5"/>
-		</ImageBrush.Transform>
-	</ImageBrush>
-    
-    <!-- Empty Pile -->
-    <ImageBrush x:Key="Theme.Playfield.Empty" ImageSource="Playfield/empty.png" Stretch="Fill"/>
+        <ImageBrush.Transform>
+            <ScaleTransform ScaleX="0.5" ScaleY="0.5"/>
+        </ImageBrush.Transform>
+    </ImageBrush>
 
     <!-- Card Backgrounds -->
-    <ImageBrush x:Key="Theme.Card.Front" ImageSource="Card/front.png" Stretch="Fill"/>
-    <ImageBrush x:Key="Theme.Card.Back" ImageSource="Card/back.png" Stretch="Fill"/>
+    <ImageBrush x:Key="Card.Front" ImageSource="Card/front.png" Stretch="Fill"/>
+    <ImageBrush x:Key="Card.Back" ImageSource="Card/back.png" Stretch="Fill"/>
 
     <!-- Suit Icons (Paths or Images) -->
     <!-- Using Paths is better for scaling, but Images work too -->
-    <ImageSource x:Key="Theme.Suit.Hearts">Card/heart.png</ImageSource>
-    <ImageSource x:Key="Theme.Suit.Diamonds">Card/diamond.png</ImageSource>
-    <ImageSource x:Key="Theme.Suit.Clubs">Card/club.png</ImageSource>
-    <ImageSource x:Key="Theme.Suit.Spades">Card/spade.png</ImageSource>
+    <ImageSource x:Key="Card.Suit.Hearts">Card/heart.png</ImageSource>
+    <ImageSource x:Key="Card.Suit.Diamonds">Card/diamond.png</ImageSource>
+    <ImageSource x:Key="Card.Suit.Clubs">Card/club.png</ImageSource>
+    <ImageSource x:Key="Card.Suit.Spades">Card/spade.png</ImageSource>
 
     <!-- Colors -->
     <SolidColorBrush x:Key="Theme.Color.Red" Color="#D40000"/>
     <SolidColorBrush x:Key="Theme.Color.Black" Color="#000000"/>
 
     <!-- Base style for all card piles -->
-    <Style x:Key="BasePileStyle" TargetType="Border">
+    <Style x:Key="Theme.BasePileStyle" TargetType="Border">
         <Setter Property="Width" Value="100"/>
         <Setter Property="Height" Value="140"/>
         <Setter Property="BorderBrush" Value="Gray"/>
@@ -74,14 +83,15 @@
         <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>
 
+    <!-- SOLITAIRE -->
     <!-- Foundation piles (smaller, for building up by suit) -->
-    <Style x:Key="FoundationPileStyle" TargetType="Border" BasedOn="{StaticResource BasePileStyle}">
+    <Style x:Key="Solitaire.FoundationPileStyle" TargetType="Border" BasedOn="{StaticResource Theme.BasePileStyle}">
         <Setter Property="Background" Value="#30FFFFFF"/>
         <Setter Property="BorderBrush" Value="#888"/>
     </Style>
 
-        <!-- Tableau piles (main cascading area) -->
-    <Style x:Key="TableauPileStyle" TargetType="Border" BasedOn="{StaticResource BasePileStyle}">
+    <!-- Tableau piles (main cascading area) -->
+    <Style x:Key="Solitaire.TableauPileStyle" TargetType="Border" BasedOn="{StaticResource Theme.BasePileStyle}">
         <Setter Property="Background" Value="#20FFFFFF"/>
         <Setter Property="BorderBrush" Value="#666"/>
     </Style>
