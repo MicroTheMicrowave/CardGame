@@ -7,12 +7,10 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <Grid Background="{DynamicResource Theme.Background}">
-        <Label Content="History"
+        <TextBlock Text="History"
                Height="auto" Width="auto" 
                HorizontalAlignment="Left" VerticalAlignment="Top" 
-               FontFamily="{DynamicResource Theme.Font}"
-               FontSize="32"
-               Foreground="White"
+               Style="{DynamicResource Theme.TitleStyle}"
                Margin="20,20,0,0"/>
         <ScrollViewer VerticalScrollBarVisibility="Auto" 
               HorizontalScrollBarVisibility="Disabled"
@@ -21,13 +19,11 @@
               Margin="20,80,20,50">
             <Border BorderBrush="White" BorderThickness="3">
                 <Grid Margin="10,10,10,10">
-                    <Label x:Name="EmptyNotify"
-                       Content="Oops! You haven't won any games yet."
+                    <TextBlock x:Name="EmptyNotify"
+                       Text="Oops! You haven't won any games yet."
                        Height="auto" Width="auto" 
                        HorizontalAlignment="Left" VerticalAlignment="Top" 
-                       FontFamily="{DynamicResource Theme.Font}"
-                       FontSize="18"
-                       Foreground="White"
+                       Style="{DynamicResource Theme.TitleStyle}"
                        Margin="10,10,10,10"/>
                     <ItemsControl x:Name="items"  ItemsSource="{Binding gameLog}">
                         <ItemsControl.ItemsPanel>
@@ -42,19 +38,19 @@
                             Margin="0,4" 
                             Background="Transparent">
                                     <TextBlock Text="{Binding Variant}" 
-                                       FontFamily="{DynamicResource Theme.Font}" FontSize="13" Foreground="White"
+                                       FontFamily="{DynamicResource Theme.Font}" FontSize="{DynamicResource Theme.Font.Size.Content}" Foreground="White"
                                        Width="auto" />
                                     <TextBlock Width="20"/>
                                     <TextBlock Text="{Binding Duration, StringFormat={}{0:mm\\:ss}}" 
-                                       FontFamily="{DynamicResource Theme.Font}" FontSize="13" Foreground="White"
+                                       FontFamily="{DynamicResource Theme.Font}" FontSize="{DynamicResource Theme.Font.Size.Content}" Foreground="White"
                                        Width="auto"/>
                                     <TextBlock Width="20"/>
                                     <TextBlock Text="{Binding Moves}" 
-                                       FontFamily="{DynamicResource Theme.Font}" FontSize="13" Foreground="White"
+                                       FontFamily="{DynamicResource Theme.Font}" FontSize="{DynamicResource Theme.Font.Size.Content}" Foreground="White"
                                        Width="auto" HorizontalAlignment="Right"/>
                                     <TextBlock Width="20"/>
                                     <TextBlock Text="{Binding Score, StringFormat={}{0:N0}}" 
-                                       FontFamily="{DynamicResource Theme.Font}" FontSize="13" Foreground="White"
+                                       FontFamily="{DynamicResource Theme.Font}" FontSize="{DynamicResource Theme.Font.Size.Content}" Foreground="White"
                                        Width="auto" HorizontalAlignment="Right" 
                                        FontWeight="SemiBold"/>
                                 </StackPanel>
