@@ -4,9 +4,45 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:CardGame.Views"
+             xmlns:resource="clr-namespace:CardGame.Resources"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
-    <Grid>
+    <Grid Background="{DynamicResource Theme.Background}">
+        <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
+            <Grid x:Name="Playfield" Margin="0" Width="960" Height="540">
+                <!-- Player hand -->
+                <Grid Width="700" Height="140" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,20">
+                    <ItemsControl ItemsSource="{Binding PlayerHand}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="UserControl">
+                                <Setter Property="Margin" Value="0,0,-50,0"/>
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <resource:Card/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                        <!-- test cards, delete later -->
+                        <resource:Card/>
+                        <resource:Card/>
+                        <resource:Card/>
+                        <resource:Card/>
+                    </ItemsControl>
+                </Grid>
+                <!-- Dealer hand -->
+                <!-- Draw pile -->
+                <!-- Hit & Stand -->
+                <!-- Betting controls -->
+                <!-- Cash Out -->
+                <!-- Score UI -->
+            </Grid>
+        </Viewbox>
         <!--
         Shit that needs doin':
         - hands (player and dealer)

@@ -20,34 +20,36 @@ namespace CardGame.Views
     /// </summary>
     public partial class Blackjack : UserControl, CardGame.IResettable
     {
-        List<Card> _drawPile;
-        List<Card> _discardPile;
-        List<Card> _playerHand;
-        List<Card> _dealerHand;
+        List<Card> DrawPile;
+        List<Card> DiscardPile;
+        List<Card> PlayerHand;
+        List<Card> DealerHand;
         public Blackjack()
         {
-            InitializeComponent();
             InitializePiles();
+            InitializeComponent();
         }
 
-        [MemberNotNull(nameof(_drawPile), nameof(_discardPile), nameof(_playerHand), nameof(_dealerHand))]
+        [MemberNotNull(nameof(DrawPile), nameof(DiscardPile), nameof(PlayerHand), nameof(DealerHand))]
         private void InitializePiles()
         {
-            _drawPile = new List<Card>(52);
-            _discardPile = new List<Card>(52);
-            _playerHand = new List<Card>(12);    // 4*1+4*2+3*3 = 21, so you can't draw more than 11 cards without busting
-            _dealerHand = new List<Card>(12);
+            DrawPile = new List<Card>(52);
+            DiscardPile = new List<Card>(52);
+            PlayerHand = new List<Card>(12);    // 4*1+4*2+3*3 = 21, so you can't draw more than 11 cards without busting
+            DealerHand = new List<Card>(12);
             for (int suit = 0; suit < 4; suit++)
             {
                 for (int rank = 1; rank <= 13; rank++)
                 {
-                    _drawPile.Add(new Card(rank, (CardSuit)suit, true));
+                    DrawPile.Add(new Card(rank, (CardSuit)suit, true));
                 }
             }
         }
         /* Required Methods:
          * - start new game
-         * - handle 
+         * - handle all the buttons
+         * - count card value and respond appropriately
+         * - prolly more stuff
          */
         public UserControl Reset()
         {
