@@ -19,7 +19,7 @@
                     <StackPanel Orientation="Vertical">
                         <!-- Theme -->
                         <StackPanel Orientation="Horizontal" Margin="0,8">
-                            <TextBlock Text="Theme" VerticalAlignment="Center" Margin="0,0,20,0" Foreground="White" FontFamily="{DynamicResource Theme.Font}"/>
+                            <TextBlock Text="Theme" VerticalAlignment="Center" Margin="0,0,20,0" Foreground="White" FontFamily="{DynamicResource Theme.Font}" FontSize="{DynamicResource Theme.Font.Size.Content}"/>
                             <ComboBox
                             Width="150"
                             ItemsSource="{Binding AvailableThemes}"
@@ -29,7 +29,7 @@
                         
                         <!-- Fullscreen -->
                         <StackPanel Orientation="Horizontal" Margin="0,8">
-                            <TextBlock Text="Fullscreen" VerticalAlignment="Center" Margin="0,0,20,0" Foreground="White" FontFamily="{DynamicResource Theme.Font}"/>
+                            <TextBlock Text="Fullscreen" VerticalAlignment="Center" Margin="0,0,20,0" Foreground="White" FontFamily="{DynamicResource Theme.Font}" FontSize="{DynamicResource Theme.Font.Size.Content}"/>
                             <CheckBox
                             IsChecked="{Binding IsFullscreen, Mode=TwoWay}" 
                             VerticalAlignment="Center"/>
@@ -37,7 +37,7 @@
 
                         <!-- Volume SFX -->
                         <StackPanel Orientation="Horizontal" Margin="0,8">
-                            <TextBlock Text="SFX Volume" VerticalAlignment="Center" Margin="0,0,20,0" Foreground="White" FontFamily="{DynamicResource Theme.Font}"/>
+                            <TextBlock Text="SFX Volume" VerticalAlignment="Center" Margin="0,0,20,0" Foreground="White" FontFamily="{DynamicResource Theme.Font}" FontSize="{DynamicResource Theme.Font.Size.Content}"/>
                             <Slider Grid.Column="1" Width="150" 
                             Value="{Binding VolumeSFX, Mode=TwoWay}" 
                             VerticalAlignment="Center"/>
@@ -45,7 +45,7 @@
 
                         <!-- Volume Music -->
                         <StackPanel Orientation="Horizontal" Margin="0,8">
-                            <TextBlock Text="Music Volume" VerticalAlignment="Center" Margin="0,0,20,0" Foreground="White" FontFamily="{DynamicResource Theme.Font}"/>
+                            <TextBlock Text="Music Volume" VerticalAlignment="Center" Margin="0,0,20,0" Foreground="White" FontFamily="{DynamicResource Theme.Font}" FontSize="{DynamicResource Theme.Font.Size.Content}"/>
                             <Slider Width="150" 
                             Value="{Binding VolumeMusic, Mode=TwoWay}" 
                             />

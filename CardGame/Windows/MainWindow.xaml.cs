@@ -63,7 +63,7 @@ namespace CardGame.Windows
             Views.Add("Solitaire", new Views.Solitaire());
             Views.Add("Blackjack", new Views.Blackjack());
             KeyDown += WindowKeyHandler;
-            ScreenHost.Content = Views["Menu"];
+            NavView("Menu");
         }
         public void NavView(string target)
         {
