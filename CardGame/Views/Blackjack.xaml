@@ -7,6 +7,16 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <Grid>
-            
+        <!--
+        Shit that needs doin':
+        - hands (player and dealer)
+        - draw pile
+        - NOT discard pile (offscreen == virtual, no need for UI)
+        - Hit and Stand. no split, no double, no fancy shmancy shit
+        - bet controls (set bet, view balance, view bet)
+        - finish game button
+            - also detect a loss on bankrupcy. save that to history too
+                - add descriptions to history if able
+            -->
     </Grid>
 </UserControl>
