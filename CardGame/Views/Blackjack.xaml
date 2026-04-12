@@ -28,15 +28,46 @@
                                 <resource:Card/>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
-                        <!-- test cards, delete later -->
-                        <resource:Card/>
-                        <resource:Card/>
-                        <resource:Card/>
-                        <resource:Card/>
                     </ItemsControl>
                 </Grid>
                 <!-- Dealer hand -->
-                <!-- Draw pile -->
+                <Grid Width="700" Height="140" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,20,0,0">
+                    <Grid.LayoutTransform>
+                        <RotateTransform Angle="180"/>
+                    </Grid.LayoutTransform>
+                    <ItemsControl ItemsSource="{Binding DealerHand}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="UserControl">
+                                <Setter Property="Margin" Value="0,0,-50,0"/>
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <resource:Card/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+                <!-- Draw Pile -->
+                <Border Width="100" Height="140" 
+                        BorderBrush="Gray" BorderThickness="1" 
+                        Background="#40FFFFFF"
+                        CornerRadius="5"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        Margin="20,0,0,0">
+                    <Grid>
+                        <TextBlock Text="🂠" FontSize="40" 
+                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Foreground="White"/>
+                        <Canvas x:Name="DrawPileCanvas"/>
+                    </Grid>
+                </Border>
                 <!-- Hit & Stand -->
                 <!-- Betting controls -->
                 <!-- Cash Out -->

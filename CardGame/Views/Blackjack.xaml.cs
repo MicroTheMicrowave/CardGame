@@ -26,8 +26,8 @@ namespace CardGame.Views
         List<Card> DealerHand;
         public Blackjack()
         {
-            InitializePiles();
             InitializeComponent();
+            InitializePiles();
         }
 
         [MemberNotNull(nameof(DrawPile), nameof(DiscardPile), nameof(PlayerHand), nameof(DealerHand))]
@@ -43,6 +43,11 @@ namespace CardGame.Views
                 {
                     DrawPile.Add(new Card(rank, (CardSuit)suit, true));
                 }
+            }
+            DrawPile = DrawPile.Shuffle().ToList();
+            foreach (Card card in DrawPile)
+            {
+                DrawPileCanvas.Children.Add(card);
             }
         }
         /* Required Methods:
