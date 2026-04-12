@@ -7,12 +7,19 @@
 
     <!-- Font Sizes -->
     <System:Double x:Key="Theme.Font.Size.Title">40</System:Double>
-    <System:Double x:Key="Theme.Font.Size.Content">18</System:Double>
+    <System:Double x:Key="Theme.Font.Size.Content">24</System:Double>
 
     <!-- Title Text Style -->
     <Style x:Key="Theme.TitleStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource Theme.Font}"/>
         <Setter Property="FontSize" Value="{StaticResource Theme.Font.Size.Title}"/>
+        <Setter Property="Foreground" Value="White"/>
+    </Style>
+
+    <!-- Content Text Style -->
+    <Style x:Key="Theme.ContentStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Theme.Font}"/>
+        <Setter Property="FontSize" Value="{StaticResource Theme.Font.Size.Content}"/>
         <Setter Property="Foreground" Value="White"/>
     </Style>
 

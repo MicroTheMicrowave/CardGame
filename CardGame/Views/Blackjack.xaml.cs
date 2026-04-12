@@ -262,7 +262,7 @@ namespace CardGame.Views
             {
                 case MessageBoxResult.Yes:
                     GameHistory.LogGame(new GameLogEntry("Blackjack", DateTime.UtcNow - gameStart, Rounds, Balance));
-                    MainWindow.window().NavView("Menu");
+                    MainWindow.Window().NavView("Menu");
                     break;
                 case MessageBoxResult.No:
                     Alert.Text = "";

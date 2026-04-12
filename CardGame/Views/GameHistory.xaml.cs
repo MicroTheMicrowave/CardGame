@@ -27,6 +27,8 @@ namespace CardGame.Views
         public GameHistory()
         {
             InitializeComponent();
+            // reset gameLog
+            gameLog.Clear();
             // load from memory
             var loaded = Load(logPath);
             loaded.Reverse();   // scores are saved oldest -> newest, display newest at the top, so load backwards
