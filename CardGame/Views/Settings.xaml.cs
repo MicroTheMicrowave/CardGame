@@ -24,7 +24,7 @@ namespace CardGame.Views
     public partial class Settings : UserControl, INotifyPropertyChanged
     {
         private List<string>? _availableThemes;
-
+        
         public List<string>? AvailableThemes
         {
             get { return _availableThemes; }
@@ -100,6 +100,11 @@ namespace CardGame.Views
         protected void OnPropertyChanged(string propertyName)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        public void MusicVolumeChanged(object sender, EventArgs e)
+        {
+            MainWindow.Window().music?.Volume = Properties.Settings.Default.VolumeMusic;
         }
 
         public enum SettingType
