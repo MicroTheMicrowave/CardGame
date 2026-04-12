@@ -8,11 +8,11 @@
     <Setting Name="isFullscreen" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
     </Setting>
-    <Setting Name="VolumeSFX" Type="System.Decimal" Scope="User">
-      <Value Profile="(Default)">100</Value>
+    <Setting Name="VolumeSFX" Type="System.Double" Scope="User">
+      <Value Profile="(Default)">0.5</Value>
     </Setting>
-    <Setting Name="VolumeMusic" Type="System.Decimal" Scope="User">
-      <Value Profile="(Default)">100</Value>
+    <Setting Name="VolumeMusic" Type="System.Double" Scope="User">
+      <Value Profile="(Default)">0.2</Value>
     </Setting>
   </Settings>
 </SettingsFile>
