@@ -125,12 +125,14 @@ namespace CardGame.Views
             Rounds++;
             for(int i = 0; i < 2; i++)
             {
+                if(DrawPile.Count <= 0 ) { RefillDraw(); }
                 var playerCard = DrawPile[^1];
                 DrawPile.RemoveAt(DrawPile.Count - 1);
                 DrawPileCanvas.Children.Remove(playerCard);
                 playerCard.isFaceDown = false;
                 PlayerHand.Add(playerCard);
 
+                if (DrawPile.Count <= 0) { RefillDraw(); }
                 var dealerCard = DrawPile[^1];
                 DrawPile.RemoveAt(DrawPile.Count - 1);
                 DrawPileCanvas.Children.Remove(dealerCard);
