@@ -28,7 +28,9 @@ namespace CardGame.Views
         {
             InitializeComponent();
             // load from memory
-            foreach (var entry in Load(logPath))
+            var loaded = Load(logPath);
+            loaded.Reverse();   // scores are saved oldest -> newest, display newest at the top, so load backwards
+            foreach (var entry in loaded)
             {
                 gameLog.Add(entry);
             }
