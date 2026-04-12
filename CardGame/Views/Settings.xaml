@@ -38,17 +38,22 @@
                         <!-- Volume SFX -->
                         <StackPanel Orientation="Horizontal" Margin="0,8">
                             <TextBlock Text="SFX Volume" VerticalAlignment="Center" Margin="0,0,20,0" Foreground="White" FontFamily="{DynamicResource Theme.Font}" FontSize="{DynamicResource Theme.Font.Size.Content}"/>
-                            <Slider Grid.Column="1" Width="150" 
-                            Value="{Binding VolumeSFX, Mode=TwoWay}" 
-                            VerticalAlignment="Center"/>
+                            <Slider Width="150" 
+                                    Minimum="0" Maximum="1" 
+                                    SmallChange="0.01" LargeChange="0.1"
+                                    Value="{Binding VolumeSFX, Mode=TwoWay}" 
+                                    VerticalAlignment="Center"/>
                         </StackPanel>
 
                         <!-- Volume Music -->
                         <StackPanel Orientation="Horizontal" Margin="0,8">
                             <TextBlock Text="Music Volume" VerticalAlignment="Center" Margin="0,0,20,0" Foreground="White" FontFamily="{DynamicResource Theme.Font}" FontSize="{DynamicResource Theme.Font.Size.Content}"/>
                             <Slider Width="150" 
-                            Value="{Binding VolumeMusic, Mode=TwoWay}" 
-                            />
+                                    Minimum="0" Maximum="1" 
+                                    SmallChange="0.01" LargeChange="0.1"
+                                    Value="{Binding VolumeMusic, Mode=TwoWay}" 
+                                    VerticalAlignment="Center"
+                                    ValueChanged="MusicVolumeChanged"/>
                         </StackPanel>
                     </StackPanel>
                 </Grid>

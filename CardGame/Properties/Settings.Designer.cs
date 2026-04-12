@@ -49,10 +49,10 @@ namespace CardGame.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("100")]
-        public decimal VolumeSFX {
+        [global::System.Configuration.DefaultSettingValueAttribute("0.5")]
+        public double VolumeSFX {
             get {
-                return ((decimal)(this["VolumeSFX"]));
+                return ((double)(this["VolumeSFX"]));
             }
             set {
                 this["VolumeSFX"] = value;
@@ -61,10 +61,10 @@ namespace CardGame.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("100")]
-        public decimal VolumeMusic {
+        [global::System.Configuration.DefaultSettingValueAttribute("0.2")]
+        public double VolumeMusic {
             get {
-                return ((decimal)(this["VolumeMusic"]));
+                return ((double)(this["VolumeMusic"]));
             }
             set {
                 this["VolumeMusic"] = value;

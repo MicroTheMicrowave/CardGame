@@ -24,7 +24,7 @@ namespace CardGame.Views
     public partial class Settings : UserControl, INotifyPropertyChanged
     {
         private List<string>? _availableThemes;
-
+        
         public List<string>? AvailableThemes
         {
             get { return _availableThemes; }
@@ -43,13 +43,13 @@ namespace CardGame.Views
             set { SetSetting(SettingType.Fullscreen, value); }
         }
 
-        public decimal VolumeSFX
+        public double VolumeSFX
         {
             get { return Properties.Settings.Default.VolumeSFX; }
             set { SetSetting(SettingType.VolumeSFX, value); }
         }
 
-        public decimal VolumeMusic
+        public double VolumeMusic
         {
             get { return Properties.Settings.Default.VolumeMusic; }
             set { SetSetting(SettingType.VolumeMusic, value); }
@@ -71,10 +71,10 @@ namespace CardGame.Views
                     ThemeManager.SetTheme((string)value);
                     break;
                 case SettingType.VolumeSFX:
-                    Properties.Settings.Default.VolumeSFX = (decimal)value;
+                    Properties.Settings.Default.VolumeSFX = (double)value;
                     break;
                 case SettingType.VolumeMusic:
-                    Properties.Settings.Default.VolumeMusic = (decimal)value;
+                    Properties.Settings.Default.VolumeMusic = (double)value;
                     break;
                 case SettingType.Fullscreen:
                     Properties.Settings.Default.isFullscreen = (bool)value;
@@ -100,6 +100,11 @@ namespace CardGame.Views
         protected void OnPropertyChanged(string propertyName)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        public void MusicVolumeChanged(object sender, EventArgs e)
+        {
+            MainWindow.Window().music?.Volume = Properties.Settings.Default.VolumeMusic;
         }
 
         public enum SettingType

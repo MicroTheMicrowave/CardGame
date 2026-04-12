@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text;
 using System.Windows;
@@ -26,6 +27,8 @@ namespace CardGame.Windows
         readonly Dictionary<string, UserControl> Views = new Dictionary<string, UserControl>();
         readonly public string appdataPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData) + "\\MicrowaveCardGame\\";
         readonly public Dictionary<string, string> folders;
+        public MediaPlayer? music;
+        private bool musicReady = false;
         public MainWindow()
         {
             // DEBUG ZONE
@@ -54,16 +57,18 @@ namespace CardGame.Windows
             }
             // Load theme from settings
             ThemeManager.SetTheme(Properties.Settings.Default.Theme);
+            InitializeAudio();
             InitializeComponent();
             // Apply fullscreen setting
             ToggleFullscreen(Properties.Settings.Default.isFullscreen ? FullscreenMode.Fullscreen : FullscreenMode.Windowed);
             Views.Add("Menu", new Views.MainMenu());
             Views.Add("Settings", new Views.Settings());
             Views.Add("History", new Views.GameHistory());
-            Views.Add("Solitaire", new Views.Solitaire());
-            Views.Add("Blackjack", new Views.Blackjack());
+            Views.Add("Solitaire", new Views.Solitaire(false, true));
+            Views.Add("Blackjack", new Views.Blackjack(true));
             KeyDown += WindowKeyHandler;
             NavView("Menu");
+            _ = Task.Run(async () => { await Task.Delay(500); music?.Play(); });
         }
         public void NavView(string target)
         {
@@ -78,7 +83,6 @@ namespace CardGame.Windows
                     case "INV_CONTINUE":
                         ContinueGame();
                         return;
-
                 }
             }
             if (!Views.ContainsKey(target))
@@ -92,6 +96,47 @@ namespace CardGame.Windows
             }
             ScreenHost.Content = Views[target];
         }
+
+        [MemberNotNull(nameof(music))]
+        private void InitializeAudio()
+        {
+            if (music == null)
+            {
+                musicReady = false;   // reset ready
+                try
+                {
+                    music = new MediaPlayer();
+                    music.Volume = Properties.Settings.Default.VolumeMusic;
+                    music.MediaEnded += (s, e) => { music.Position = TimeSpan.Zero; };
+                    music.MediaOpened += (s, e) => { musicReady = true; };
+                    music.MediaFailed += (s, e) =>
+                    {
+                        System.Console.Error.WriteLine($"Failed to load audio: {e.ErrorException?.Message}");
+                        music = null;
+                    };
+
+                    // Use file:// URI with application base directory
+                    string audioPath = System.IO.Path.Combine(
+                        AppDomain.CurrentDomain.BaseDirectory,
+                        "Assets", "Music", "MUS_background.wav");
+
+                    if (!System.IO.File.Exists(audioPath))
+                    {
+                        System.Console.Error.WriteLine($"Audio file not found at: {audioPath}");
+                        music = null;
+                        return;
+                    }
+
+                    music.Open(new Uri(audioPath, UriKind.Absolute));
+                }
+                catch (Exception ex)
+                {
+                    System.Console.Error.WriteLine($"Failed to initialize sound: {ex.Message}");
+                    music = null;
+                }
+            }
+        }
+
         public static string ReadMagicString(BinaryReader reader)
         {
             var sb = new StringBuilder();

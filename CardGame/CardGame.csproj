@@ -17,6 +17,7 @@
     <None Remove="Assets\Default\Card\spade.png" />
     <None Remove="Assets\Default\Fonts\ArtifaktElement-Heavy.ttf" />
     <None Remove="Assets\Default\Playfield\background.png" />
+    <None Remove="Assets\Music\MUS_background.wav" />
     <None Remove="Assets\Rustic\Card\back.png" />
     <None Remove="Assets\Rustic\Card\club.png" />
     <None Remove="Assets\Rustic\Card\diamond.png" />
@@ -25,6 +26,7 @@
     <None Remove="Assets\Rustic\Card\spade.png" />
     <None Remove="Assets\Rustic\Fonts\Bonzer - San Francisco.ttf" />
     <None Remove="Assets\Rustic\Playfield\background.png" />
+	<None Remove="Assets\SFX\SFX_card_place.wav" />
   </ItemGroup>
 
   <ItemGroup>
@@ -33,28 +35,69 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Assets\Default\Card\back.png" />
-    <Resource Include="Assets\Default\Card\club.png" />
-    <Resource Include="Assets\Default\Card\diamond.png" />
-    <Resource Include="Assets\Default\Card\front.png" />
-    <Resource Include="Assets\Default\Card\heart.png" />
-    <Resource Include="Assets\Default\Card\spade.png" />
-    <Resource Include="Assets\Default\Default.xaml" />
-    <Resource Include="Assets\Default\Fonts\ArtifaktElement-Heavy.ttf">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </Resource>
-    <Resource Include="Assets\Default\Playfield\background.png" />
-    <Resource Include="Assets\Rustic\Card\back.png" />
-    <Resource Include="Assets\Rustic\Card\club.png" />
-    <Resource Include="Assets\Rustic\Card\diamond.png" />
-    <Resource Include="Assets\Rustic\Card\front.png" />
-    <Resource Include="Assets\Rustic\Card\heart.png" />
-    <Resource Include="Assets\Rustic\Card\spade.png" />
-    <Resource Include="Assets\Rustic\Fonts\Bonzer - San Francisco.ttf">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </Resource>
-    <Resource Include="Assets\Rustic\Playfield\background.png" />
-    <Resource Include="Assets\Rustic\Rustic.xaml" />
+    <Content Include="Assets\Default\Card\back.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Default\Card\club.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Default\Card\diamond.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Default\Card\front.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Default\Card\heart.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Default\Card\spade.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Default\Default.xaml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Default\Fonts\ArtifaktElement-Heavy.ttf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Default\Playfield\background.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Music\MUS_background.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Rustic\Card\back.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Rustic\Card\club.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Rustic\Card\diamond.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Rustic\Card\front.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Rustic\Card\heart.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Rustic\Card\spade.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Rustic\Fonts\Bonzer-San_Francisco.ttf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Rustic\Playfield\background.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Rustic\Rustic.xaml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\SFX\SFX_card_place.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>

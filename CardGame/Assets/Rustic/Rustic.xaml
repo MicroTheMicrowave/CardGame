@@ -3,7 +3,7 @@
                     xmlns:System="clr-namespace:System;assembly=mscorlib">
 
     <!-- Font Family -->
-    <FontFamily x:Key="Theme.Font">Fonts/Bonzer - San Francisco.ttf#Bonzer - San Francisco</FontFamily>
+    <FontFamily x:Key="Theme.Font">Fonts/Bonzer-San_Francisco.ttf#Bonzer - San Francisco</FontFamily>
 
     <!-- Font Sizes -->
     <System:Double x:Key="Theme.Font.Size.Title">40</System:Double>

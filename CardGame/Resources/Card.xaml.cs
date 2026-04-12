@@ -36,6 +36,7 @@ namespace CardGame.Resources
         public Card()
         {
             InitializeComponent();
+            this.DataContext = this;
             InitializeMethods();
             data = new CardData();
             UpdateVisuals();
@@ -43,6 +44,7 @@ namespace CardGame.Resources
         public Card(int value, CardSuit suit, bool isfacedown = false)
         {
             InitializeComponent();
+            this.DataContext = this;
             InitializeMethods();
             data = new CardData(value, suit, isfacedown);
             UpdateVisuals();
@@ -50,6 +52,7 @@ namespace CardGame.Resources
         public Card(Card card)
         {
             InitializeComponent();
+            this.DataContext = this;
             InitializeMethods();
             data = card.data;
             UpdateVisuals();
@@ -63,6 +66,7 @@ namespace CardGame.Resources
              * 0 = unused
              */
             InitializeComponent();
+            this.DataContext = this;
             InitializeMethods();
             if (encoded != 0)
             {

@@ -29,24 +29,28 @@ namespace CardGame.Views
         public readonly List<Card>[] _tableauPiles = new List<Card>[7];
         private readonly List<Canvas> TableauCardList;
 
+        private MediaPlayer? sfx;
+        private bool sfxReady = false;
+
         private DateTime _gameStart;
         private int Score = 0;
         private int MoveCount = 0;
 
-        public Solitaire(bool empty = false)
+        public Solitaire(bool empty = false, bool silent = false)
         {
             InitializeComponent();
             TableauCardList = new List<Canvas>
             {
                 TableauCards0, TableauCards1, TableauCards2, TableauCards3, TableauCards4, TableauCards5, TableauCards6
             };
+            if (!silent) { InitializeAudio(); }
             if (!empty)
             {
-                InitializePiles();
+                _ = InitializePiles();  // await without async
             }
         }
 
-        private void InitializePiles()
+        private async Task InitializePiles()
         {
             List<Card> Deck = new List<Card>(52);
             for(int suit = 0; suit < 4; suit++)
@@ -68,6 +72,8 @@ namespace CardGame.Views
                     Deck.Remove(card);
                     if (j == i) { card.isFaceDown = false; }
                     AddCardToTableau(i, card);
+                    PlayCardSFX();
+                    await Task.Delay(100);
                 }
             }
             // add remaining cards to stock
@@ -77,6 +83,44 @@ namespace CardGame.Views
                 _stockCards.Add(card);
             }
             _gameStart = DateTime.UtcNow;
+        }
+        
+        private void InitializeAudio()
+        {
+            if (sfx == null)
+            {
+                sfxReady = false;   // reset ready
+                try
+                {
+                    sfx = new MediaPlayer();
+                    sfx.Volume = Properties.Settings.Default.VolumeSFX;
+                    sfx.MediaOpened += (s, e) => { sfxReady = true; };
+                    sfx.MediaFailed += (s, e) =>
+                    {
+                        System.Console.Error.WriteLine($"Failed to load audio: {e.ErrorException?.Message}");
+                        sfx = null;
+                    };
+
+                    // Use file:// URI with application base directory
+                    string audioPath = System.IO.Path.Combine(
+                        AppDomain.CurrentDomain.BaseDirectory,
+                        "Assets", "SFX", "SFX_card_place.wav");
+
+                    if (!System.IO.File.Exists(audioPath))
+                    {
+                        System.Console.Error.WriteLine($"Audio file not found at: {audioPath}");
+                        sfx = null;
+                        return;
+                    }
+
+                    sfx.Open(new Uri(audioPath, UriKind.Absolute));
+                }
+                catch (Exception ex)
+                {
+                    System.Console.Error.WriteLine($"Failed to initialize sound: {ex.Message}");
+                    sfx = null;
+                }
+            }
         }
 
         private void DrawCardFromStock(object sender, MouseButtonEventArgs e)
@@ -91,6 +135,7 @@ namespace CardGame.Views
                 _stockCards.RemoveAt(_stockCards.Count - 1);
                 card.isFaceDown = false;
                 _wasteCards.Add(card);
+                PlayCardSFX();
                 // if empty after drawing, draw text instead of card
                 StockPile.Child = _stockCards.Count > 0 ? new Card { DataContext = _stockCards.Last() } : new TextBlock
                 {
@@ -139,6 +184,7 @@ namespace CardGame.Views
             pileContainer?.Children.Add(cardModel);
 
             _tableauPiles[pileIndex].Add(cardModel);
+            PlayCardSFX();
         }
         public void HandleCardDrop(List<Card> dragStack, Canvas targetPile)
         {
@@ -184,12 +230,7 @@ namespace CardGame.Views
             // move the thing
             MoveCardStack(dragStack, sourcePile, targetPileIndex);
             MoveCount++;
-            // when settings are implemented:
-            /* if (Settings.config.autosaveOnMove)
-             * {
-             *      await SaveGameAsync(((MainWindow)System.Windows.Application.Current.MainWindow).folders["saves"] + "autosave.sav");
-             * }
-             */
+            PlayCardSFX();
             // rerender
             if (targetPileIndex < 7)
             {
@@ -587,6 +628,23 @@ namespace CardGame.Views
             // add the scores when scores are added (asynchronously) (NOW WITH [Extra Lubricant] YOU [ Little Sponge ]!!!)
             // ScoreDisplay.Text = Score.ToString();
             // MoveCountDisplay.Text = MoveCount.ToString();
+        }
+        
+        private void PlayCardSFX()
+        {
+            try
+            {
+                if (sfx != null && sfxReady)
+                {
+                    sfx.Stop();
+                    sfx.Position = TimeSpan.Zero;
+                    sfx.Play();
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Console.Error.WriteLine($"Error playing sound: {ex.Message}");
+            }
         }
     }
 }
