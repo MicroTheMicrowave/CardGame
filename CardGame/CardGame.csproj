@@ -15,11 +15,21 @@
     <None Remove="Assets\Default\Card\front.png" />
     <None Remove="Assets\Default\Card\heart.png" />
     <None Remove="Assets\Default\Card\spade.png" />
+    <None Remove="Assets\Default\Fonts\ArtifaktElement-Heavy.ttf" />
     <None Remove="Assets\Default\Playfield\background.png" />
+    <None Remove="Assets\Rustic\Card\back.png" />
+    <None Remove="Assets\Rustic\Card\club.png" />
+    <None Remove="Assets\Rustic\Card\diamond.png" />
+    <None Remove="Assets\Rustic\Card\front.png" />
+    <None Remove="Assets\Rustic\Card\heart.png" />
+    <None Remove="Assets\Rustic\Card\spade.png" />
+    <None Remove="Assets\Rustic\Fonts\Bonzer - San Francisco.ttf" />
+    <None Remove="Assets\Rustic\Playfield\background.png" />
   </ItemGroup>
 
   <ItemGroup>
     <Page Remove="Assets\Default\Default.xaml" />
+    <Page Remove="Assets\Rustic\Rustic.xaml" />
   </ItemGroup>
 
   <ItemGroup>
@@ -30,7 +40,21 @@
     <Resource Include="Assets\Default\Card\heart.png" />
     <Resource Include="Assets\Default\Card\spade.png" />
     <Resource Include="Assets\Default\Default.xaml" />
+    <Resource Include="Assets\Default\Fonts\ArtifaktElement-Heavy.ttf">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
     <Resource Include="Assets\Default\Playfield\background.png" />
+    <Resource Include="Assets\Rustic\Card\back.png" />
+    <Resource Include="Assets\Rustic\Card\club.png" />
+    <Resource Include="Assets\Rustic\Card\diamond.png" />
+    <Resource Include="Assets\Rustic\Card\front.png" />
+    <Resource Include="Assets\Rustic\Card\heart.png" />
+    <Resource Include="Assets\Rustic\Card\spade.png" />
+    <Resource Include="Assets\Rustic\Fonts\Bonzer - San Francisco.ttf">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Assets\Rustic\Playfield\background.png" />
+    <Resource Include="Assets\Rustic\Rustic.xaml" />
   </ItemGroup>
 
   <ItemGroup>
@@ -38,6 +62,11 @@
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Properties\Settings.Designer.cs">
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
     </Compile>
   </ItemGroup>
 
@@ -50,6 +79,13 @@
 
   <ItemGroup>
     <PackageReference Include="System.IO.Hashing" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
   </ItemGroup>
 
 </Project>
