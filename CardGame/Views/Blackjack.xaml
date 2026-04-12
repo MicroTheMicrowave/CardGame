@@ -6,7 +6,140 @@
              xmlns:local="clr-namespace:CardGame.Views"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
-    <Grid>
-            
+    <Grid Background="{DynamicResource Theme.Background}">
+        <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
+            <Grid x:Name="Playfield" Margin="0" Width="960" Height="540">
+                <!-- Player hand -->
+                <Grid Width="700" Height="170" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="11*"/>
+                        <ColumnDefinition Width="24*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="PlayerScore" Height="20" VerticalAlignment="Top" TextAlignment="Center" Foreground="White" Grid.ColumnSpan="2"/>
+                    <ItemsControl ItemsSource="{Binding PlayerHand}" Height="140" VerticalAlignment="Bottom" Grid.ColumnSpan="2">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="UserControl">
+                                <Setter Property="Margin" Value="-25,0,-25,0"/>
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <resource:Card/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+                <!-- Dealer hand -->
+                <Grid Width="700" Height="170" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,20,0,0">
+                    <TextBlock x:Name="DealerScore" Height="20" VerticalAlignment="Bottom" TextAlignment="Center" Foreground="White"/>
+                    <ItemsControl ItemsSource="{Binding DealerHand}" Height="140" VerticalAlignment="Top">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="UserControl">
+                                <Setter Property="Margin" Value="-25,0,-25,0"/>
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <resource:Card/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+                <!-- Draw Pile -->
+                <Border Width="100" Height="140" 
+                        BorderBrush="Gray" BorderThickness="1" 
+                        Background="#40FFFFFF"
+                        CornerRadius="5"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        Margin="20,0,0,0">
+                    <Grid>
+                        <TextBlock Text="🂠" FontSize="40" 
+                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Foreground="White"/>
+                        <Canvas x:Name="DrawPileCanvas"/>
+                    </Grid>
+                </Border>
+                <!-- Hit & Stand -->
+                <Grid x:Name="GameControls"
+                      Width="420" Height="40" 
+                      Visibility="Hidden"
+                      VerticalAlignment="Center" HorizontalAlignment="Center"
+                      Margin="0,80,0,0">
+                    <Button Content="Hit" Click="Hit"
+                        Width="200" Height="40"
+                        HorizontalAlignment="Left"/>
+                    <Button Content="Stand" Click="Stand"
+                        Width="200" Height="40"
+                        HorizontalAlignment="Right"/>
+                </Grid>
+                <!-- Betting controls -->
+                <Grid x:Name="BetControls"
+                      Width="360" Height="80" 
+                      Visibility="Visible"
+                      VerticalAlignment="Center" HorizontalAlignment="Center"
+                      Margin="0,80,0,0">
+                    <TextBlock x:Name="BetAmount"
+                               Text="Bet: "
+                               FontWeight="Bold" 
+                               FontSize="16" 
+                               Foreground="White"
+                               Margin="20,20,0,0"/>
+                    <Slider x:Name="BetSlider" 
+                            Height="20" Width="200" 
+                            VerticalAlignment="Bottom" HorizontalAlignment="Left"
+                            Margin="20,0,0,10"
+                            Minimum="10" 
+                            Maximum="{Binding MaxBet}" 
+                            Value="10" 
+                            TickFrequency="10" 
+                            IsSnapToTickEnabled="True"
+                            ValueChanged="BetValueChanged"/>
+                    <Button Content="Confirm" 
+                            Click="SetBet" 
+                            Height="60" Width="120"
+                            VerticalAlignment="Bottom"
+                            HorizontalAlignment="Right"/>
+                </Grid>
+                <!-- Score UI -->
+                <StackPanel Width="300" Height="90"
+                            Margin="20,0,0,20"
+                            VerticalAlignment="Bottom" HorizontalAlignment="Left">
+                    <TextBlock x:Name="BalanceCount" 
+                               Text="{Binding BalanceText}" 
+                               Margin="0,0,20,0"
+                               Width="300" Height="30" 
+                               TextAlignment="Left"
+                               FontSize="18" Foreground="White"/>
+                    <TextBlock x:Name="BetCount" 
+                               Text="{Binding BetText}" 
+                               Margin="0,0,20,0"
+                               Width="300" Height="30" 
+                               TextAlignment="Left"
+                               FontSize="18" Foreground="White"/>
+                    <TextBlock x:Name="RoundCount" 
+                               Text="{Binding RoundText}" 
+                               Margin="0,0,20,0"
+                               Width="300" Height="30" 
+                               TextAlignment="Left"
+                               FontSize="18" Foreground="White"/>
+                </StackPanel>
+                <!-- Alert -->
+                <TextBlock x:Name="Alert" 
+                           Width="500" Height="60" 
+                           TextAlignment="Center"
+                           FontSize="32" Foreground="White"/>
+            </Grid>
+        </Viewbox>
     </Grid>
 </UserControl>
