@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Media;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Windows;
@@ -33,6 +34,8 @@ namespace CardGame.Views
         private TaskCompletionSource<int>? bet;
         public ObservableCollection<Card> PlayerHand { get; private set; }
         public ObservableCollection<Card> DealerHand { get; private set; }
+        private MediaPlayer? sfx;
+        private bool sfxReady = false;
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -88,13 +91,60 @@ namespace CardGame.Views
                 }
             }
         }
-        public Blackjack()
+        public Blackjack(bool silent = false)
         {
             _balance = 100;
             gameStart = DateTime.UtcNow;
             InitializeComponent();
             DataContext = this;
             InitializePiles();
+            if (!silent) { InitializeAudio(); }
+        }
+
+        private void InitializeAudio()
+        {
+            if (sfx == null)
+            {
+                sfxReady = false;   // reset ready
+                try
+                {
+                    sfx = new MediaPlayer();
+                    sfx.Volume = Properties.Settings.Default.VolumeSFX;
+                    sfx.MediaOpened += (s, e) => { sfxReady = true; };
+                    sfx.MediaFailed += (s, e) =>
+                    {
+                        System.Console.Error.WriteLine($"Failed to load audio: {e.ErrorException?.Message}");
+                        sfx = null;
+                    };
+
+                    // Use file:// URI with application base directory
+                    string audioPath = System.IO.Path.Combine(
+                        AppDomain.CurrentDomain.BaseDirectory, 
+                        "Assets", "SFX", "SFX_card_place.wav");
+
+                    if (!System.IO.File.Exists(audioPath))
+                    {
+                        System.Console.Error.WriteLine($"Audio file not found at: {audioPath}");
+                        sfx = null;
+                        return;
+                    }
+
+                    sfx.Open(new Uri(audioPath, UriKind.Absolute));
+                }
+                catch (Exception ex)
+                {
+                    System.Console.Error.WriteLine($"Failed to initialize sound: {ex.Message}");
+                    sfx = null;
+                }
+            }
+        }
+        ~Blackjack()
+        {
+            try
+            {
+                sfx?.Close();
+            }
+            catch { }
         }
 
         [MemberNotNull(nameof(DrawPile), nameof(DiscardPile), nameof(PlayerHand), nameof(DealerHand))]
@@ -131,17 +181,23 @@ namespace CardGame.Views
                 DrawPileCanvas.Children.Remove(playerCard);
                 playerCard.isFaceDown = false;
                 PlayerHand.Add(playerCard);
-
+                PlayCardSFX();
+                await Task.Delay(500);
+                
                 if (DrawPile.Count <= 0) { RefillDraw(); }
                 var dealerCard = DrawPile[^1];
                 DrawPile.RemoveAt(DrawPile.Count - 1);
                 DrawPileCanvas.Children.Remove(dealerCard);
                 dealerCard.isFaceDown = i % 2 == 0;
                 DealerHand.Add(dealerCard);
+                PlayCardSFX();
+                await Task.Delay(500);
             }
             PlayerScore.Text = Convert.ToString(GetHandValue(PlayerHand));
             DealerScore.Text = Convert.ToString(GetHandValue(DealerHand, false)) + " + ?";  // there will always be a hidden dealer card
             GameControls.Visibility = Visibility.Visible;
+            PlayerScore.Visibility = Visibility.Visible;
+            DealerScore.Visibility = Visibility.Visible;
         }
         private Task<int> HandleBet()
         {
@@ -167,6 +223,7 @@ namespace CardGame.Views
             DrawPileCanvas.Children.Remove(card);
             card.isFaceDown = false;
             PlayerHand.Add(card);
+            PlayCardSFX();
 
             PlayerScore.Text = Convert.ToString(GetHandValue(PlayerHand));
 
@@ -178,7 +235,7 @@ namespace CardGame.Views
             }
         }
 
-        private void Stand(object sender, RoutedEventArgs e)
+        private async void Stand(object sender, RoutedEventArgs e)
         {
             // Reveal dealer's hidden card
             foreach (var card in DealerHand) card.isFaceDown = false;
@@ -193,8 +250,10 @@ namespace CardGame.Views
                 DrawPileCanvas.Children.Remove(card);
                 card.isFaceDown = false;
                 DealerHand.Add(card);
+                PlayCardSFX();
                 DealerScore.Text = Convert.ToString(GetHandValue(DealerHand));
                 if (GetHandValue(DealerHand) > 21) { EndGame(GAME_END.DealerBust); return; }
+                await Task.Delay(500);
             }
             EndGame(DetermineWinner());
         }
@@ -262,17 +321,19 @@ namespace CardGame.Views
             var result = MessageBox.Show("Cash Out?", "", MessageBoxButton.YesNo);
             switch(result)
             {
+                // if yes, save game and return to menu
                 case MessageBoxResult.Yes:
                     GameHistory.LogGame(new GameLogEntry("Blackjack", DateTime.UtcNow - gameStart, Rounds, Balance));
                     MainWindow.Window().NavView("Menu");
                     break;
+                // if no, start new game
                 case MessageBoxResult.No:
                     Alert.Text = "";
+                    PlayerScore.Visibility = Visibility.Hidden;
+                    DealerScore.Visibility = Visibility.Hidden;
                     NewGame();
                     break;
             }
-            // if yes, save game and return to menu
-            // if no, start new game
         }
 
         private int GetHandValue(IEnumerable<Card> hand, bool includeHidden = true)
@@ -320,6 +381,22 @@ namespace CardGame.Views
         {
             DrawPile = DiscardPile.Shuffle().ToList();
             foreach(Card card in DrawPile) { DrawPileCanvas.Children.Add(card); }
+        }
+        private void PlayCardSFX()
+        {
+            try
+            {
+                if (sfx != null && sfxReady)
+                {
+                    sfx.Stop();
+                    sfx.Position = TimeSpan.Zero;
+                    sfx.Play();
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Console.Error.WriteLine($"Error playing sound: {ex.Message}");
+            }
         }
         public UserControl Reset()
         {

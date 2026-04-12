@@ -26,6 +26,7 @@
     <None Remove="Assets\Rustic\Card\spade.png" />
     <None Remove="Assets\Rustic\Fonts\Bonzer - San Francisco.ttf" />
     <None Remove="Assets\Rustic\Playfield\background.png" />
+	<None Remove="Assets\SFX\SFX_card_place.wav" />
   </ItemGroup>
 
   <ItemGroup>
