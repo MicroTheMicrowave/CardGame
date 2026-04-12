@@ -68,7 +68,6 @@ namespace CardGame.Windows
             Views.Add("Blackjack", new Views.Blackjack(true));
             KeyDown += WindowKeyHandler;
             NavView("Menu");
-            _ = Task.Run(async () => { await Task.Delay(500); music?.Play(); });
         }
         public void NavView(string target)
         {
@@ -97,7 +96,6 @@ namespace CardGame.Windows
             ScreenHost.Content = Views[target];
         }
 
-        [MemberNotNull(nameof(music))]
         private void InitializeAudio()
         {
             if (music == null)
@@ -108,7 +106,7 @@ namespace CardGame.Windows
                     music = new MediaPlayer();
                     music.Volume = Properties.Settings.Default.VolumeMusic;
                     music.MediaEnded += (s, e) => { music.Position = TimeSpan.Zero; };
-                    music.MediaOpened += (s, e) => { musicReady = true; };
+                    music.MediaOpened += async (s, e) => { musicReady = true; await Task.Delay(500); music?.Play(); };
                     music.MediaFailed += (s, e) =>
                     {
                         System.Console.Error.WriteLine($"Failed to load audio: {e.ErrorException?.Message}");
