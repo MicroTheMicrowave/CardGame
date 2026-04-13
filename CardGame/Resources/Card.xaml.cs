@@ -127,16 +127,30 @@ namespace CardGame.Resources
         }
         private void MousePickUp(object sender, MouseButtonEventArgs e)
         {
-            if (isFaceDown) return; // Can't drag face-down cards
+            if (isFaceDown) return;
             
             _isDragging = true;
             _startPoint = e.GetPosition(this);
             _originalLeft = new Point(Canvas.GetLeft(this), Canvas.GetTop(this));
 
-            // Build the drag stack (this card + all cards on top in the same pile)
             BuildDragStack(this);
-            if (DragStack.Count == 0) { _isDragging = false; return; } // Invalid stack, cancel drag
+            if (DragStack.Count == 0) { _isDragging = false; return; }
+            
             Canvas.SetZIndex(this, 100);
+            
+            // NEW: Boost the source tableau canvas z-index while dragging
+            var solitaire = FindParent<Solitaire>(this);
+            if (solitaire != null)
+            {
+                int sourcePile = solitaire.FindSourcePile(this);
+                if (sourcePile < 7)
+                {
+                    Border sourceBorder = (Border)solitaire.FindName($"TableauPile{sourcePile}");
+                    if (sourceBorder != null)
+                        Canvas.SetZIndex(sourceBorder, 100);
+                }
+            }
+            
             this.CaptureMouse();
         }
         private void MouseMovement(object sender, MouseEventArgs e)
@@ -162,12 +176,23 @@ namespace CardGame.Resources
             _isDragging = false;
             this.ReleaseMouseCapture();
 
-            // Find which pile we dropped on
+            // RESTORE: Reset source tableau canvas z-index
+            var solitaire = FindParent<Solitaire>(this);
+            if (solitaire != null)
+            {
+                int sourcePile = solitaire.FindSourcePile(DragStack[0]);
+                if (sourcePile < 7)
+                {
+                    Border sourceBorder = (Border)solitaire.FindName($"TableauPile{sourcePile}");
+                    if (sourceBorder != null)
+                        Canvas.SetZIndex(sourceBorder, 0);
+                }
+            }
+
             var droppedOn = FindDroppedPile(DragStack[0]);
 
             if (droppedOn != null)
             {
-                var solitaire = FindParent<Solitaire>(this);
                 solitaire?.HandleCardDrop(DragStack, droppedOn);
             }
             else
@@ -175,9 +200,6 @@ namespace CardGame.Resources
                 SnapBackToOriginalPosition();
             }
 
-            // Reset drag state
-            foreach (var card in DragStack)
-                Canvas.SetZIndex(card, 0);
             DragStack.Clear();
             DragSourceCard = null;
         }

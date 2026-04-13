@@ -179,6 +179,7 @@ namespace CardGame.Views
             // offset by 20px
             int cardIndex = _tableauPiles[pileIndex].Count;
             Canvas.SetTop(cardModel, cardIndex * 20);
+            Canvas.SetZIndex(cardModel, cardIndex + 1);
 
             Canvas pileContainer = (Canvas)FindName($"TableauCards{pileIndex}");
             pileContainer?.Children.Add(cardModel);
@@ -238,6 +239,7 @@ namespace CardGame.Views
                 { 
                     card.UpdateVisuals();
                     Canvas.SetTop(card, _tableauPiles[targetPileIndex].IndexOf(card) * 20);
+                    Canvas.SetZIndex(card, _tableauPiles[targetPileIndex].IndexOf(card) + 1);
                 }
             }
             if (sourcePile < 7)
@@ -246,6 +248,7 @@ namespace CardGame.Views
                 {
                     card.UpdateVisuals();
                     Canvas.SetTop(card, _tableauPiles[sourcePile].IndexOf(card) * 20);
+                    Canvas.SetZIndex(card, 1);
                 }
             }
             // check foundations
@@ -392,7 +395,7 @@ namespace CardGame.Views
                 return;
             }    
         }
-        private int FindSourcePile(Card cardModel)
+        public int FindSourcePile(Card cardModel)
         {
             if (_wasteCards.Contains(cardModel)) return 7;
 
