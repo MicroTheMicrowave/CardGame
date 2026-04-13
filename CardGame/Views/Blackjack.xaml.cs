@@ -146,7 +146,7 @@ namespace CardGame.Views
             }
             catch { }
         }
-
+        
         [MemberNotNull(nameof(DrawPile), nameof(DiscardPile), nameof(PlayerHand), nameof(DealerHand))]
         private void InitializePiles()
         {
@@ -175,19 +175,15 @@ namespace CardGame.Views
             Rounds++;
             for(int i = 0; i < 2; i++)
             {
-                if(DrawPile.Count <= 0 ) { RefillDraw(); }
-                var playerCard = DrawPile[^1];
-                DrawPile.RemoveAt(DrawPile.Count - 1);
-                DrawPileCanvas.Children.Remove(playerCard);
+                var playerCard = DrawCard();
+                if (playerCard == null) { continue; }
                 playerCard.isFaceDown = false;
                 PlayerHand.Add(playerCard);
                 PlayCardSFX();
                 await Task.Delay(500);
                 
-                if (DrawPile.Count <= 0) { RefillDraw(); }
-                var dealerCard = DrawPile[^1];
-                DrawPile.RemoveAt(DrawPile.Count - 1);
-                DrawPileCanvas.Children.Remove(dealerCard);
+                var dealerCard = DrawCard();
+                if (dealerCard == null) { continue; }
                 dealerCard.isFaceDown = i % 2 == 0;
                 DealerHand.Add(dealerCard);
                 PlayCardSFX();
@@ -216,11 +212,8 @@ namespace CardGame.Views
         }
         private void Hit(object sender, RoutedEventArgs e)
         {
-            if (DrawPile.Count == 0) { RefillDraw(); }
-
-            var card = DrawPile[^1];
-            DrawPile.RemoveAt(DrawPile.Count - 1);
-            DrawPileCanvas.Children.Remove(card);
+            var card = DrawCard();
+            if(card == null) { return; }
             card.isFaceDown = false;
             PlayerHand.Add(card);
             PlayCardSFX();
@@ -244,10 +237,8 @@ namespace CardGame.Views
             // Dealer AI: hit until 17+
             while (GetHandValue(DealerHand) < 17 && DrawPile.Count > 0)
             {
-                if (DrawPile.Count == 0) { RefillDraw(); }
-                var card = DrawPile[^1];
-                DrawPile.RemoveAt(DrawPile.Count - 1);
-                DrawPileCanvas.Children.Remove(card);
+                var card = DrawCard();
+                if(card == null) { return; }
                 card.isFaceDown = false;
                 DealerHand.Add(card);
                 PlayCardSFX();
@@ -336,6 +327,22 @@ namespace CardGame.Views
             }
         }
 
+        private Card? DrawCard()
+        {
+            if(DrawPile.Count <= 0) { RefillDraw(); }
+            if(DrawPile.Count <= 0) { return null; }
+            Card card = DrawPile[^1];
+            DrawPile.Remove(card);
+            DrawPileCanvas.Children.Remove(card);
+            
+            // Clear Canvas attached properties so they don't interfere with ItemsControl layout
+            Canvas.SetTop(card, 0);
+            Canvas.SetLeft(card, 0);
+            card.Margin = new Thickness(-25, 0, -25, 0);
+    
+            return card;
+        }
+
         private int GetHandValue(IEnumerable<Card> hand, bool includeHidden = true)
         {
             int sum = 0;
@@ -380,7 +387,13 @@ namespace CardGame.Views
         private void RefillDraw()
         {
             DrawPile = DiscardPile.Shuffle().ToList();
-            foreach(Card card in DrawPile) { DrawPileCanvas.Children.Add(card); }
+            foreach(Card card in DrawPile)
+            {
+                card.isFaceDown = true;
+                card.Margin = new Thickness(0);
+                if (!DrawPileCanvas.Children.Contains(card))
+                { DrawPileCanvas.Children.Add(card); }
+            }
         }
         private void PlayCardSFX()
         {
