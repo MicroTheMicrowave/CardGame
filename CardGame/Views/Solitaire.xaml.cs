@@ -39,6 +39,7 @@ namespace CardGame.Views
         public Solitaire(bool empty = false, bool silent = false)
         {
             InitializeComponent();
+            for (int i = 0; i < 7; i++) { _tableauPiles[i] = new List<Card>(); }
             TableauCardList = new List<Canvas>
             {
                 TableauCards0, TableauCards1, TableauCards2, TableauCards3, TableauCards4, TableauCards5, TableauCards6
@@ -65,7 +66,6 @@ namespace CardGame.Views
             // deal to tableau
             for (int i = 0; i < 7; i++)
             {
-                _tableauPiles[i] = new List<Card>();
                 for (int j = 0; j <= i; j++)
                 {
                     var card = Deck.Last();

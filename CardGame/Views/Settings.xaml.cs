@@ -114,17 +114,5 @@ namespace CardGame.Views
             VolumeMusic,
             Fullscreen
         }
-        /* Settings:
-         * - audio
-         *   - master
-         *   - sfx
-         *   - music
-         * - visual
-         *   - resolution
-         *   - fullscreen
-         * - gameplay
-         *   - hold/release or click to pick-up/drop
-         *   - show timer
-         */
     }
 }

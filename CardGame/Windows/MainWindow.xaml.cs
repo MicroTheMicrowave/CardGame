@@ -64,8 +64,8 @@ namespace CardGame.Windows
             Views.Add("Menu", new Views.MainMenu());
             Views.Add("Settings", new Views.Settings());
             Views.Add("History", new Views.GameHistory());
-            Views.Add("Solitaire", new Views.Solitaire(false, true));
-            Views.Add("Blackjack", new Views.Blackjack(true));
+            Views.Add("Solitaire", new Views.Solitaire(empty: true, silent: true));
+            Views.Add("Blackjack", new Views.Blackjack(silent: true));
             KeyDown += WindowKeyHandler;
             NavView("Menu");
         }
@@ -160,8 +160,11 @@ namespace CardGame.Windows
                         switch (magic)
                         {
                             case "SAVE_SOLITAIRE_KLONDIKE":
-                                NavView("Solitaire");
-                                ((IContinuable)ScreenHost.Content).LoadGameAsync(folders["saves"] + "autosave.sav");
+                                // Bypass NavView to avoid Reset() creating a fresh game
+                                var solitaire = new Views.Solitaire(empty: true);
+                                Views["Solitaire"] = solitaire;
+                                ScreenHost.Content = solitaire;
+                                solitaire?.LoadGameAsync(folders["saves"] + "autosave.sav");
                                 break;
                             default:
                                 MessageBox.Show("Unknown save format.", "Load Failed", MessageBoxButton.OK, MessageBoxImage.Warning);
