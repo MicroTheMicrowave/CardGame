@@ -24,10 +24,10 @@ namespace CardGame.Windows
     /// </summary>
     public partial class MainWindow : Window
     {
-        readonly Dictionary<string, UserControl> Views = new Dictionary<string, UserControl>();
-        readonly public string appdataPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData) + "\\MicrowaveCardGame\\";
-        readonly public Dictionary<string, string> folders;
-        public MediaPlayer? music;
+        readonly private Dictionary<string, UserControl> views = new Dictionary<string, UserControl>();
+        readonly public string AppDataPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData) + "\\MicrowaveCardGame\\";
+        readonly public Dictionary<string, string> Folders;
+        public MediaPlayer? Music;
         private bool musicReady = false;
         public MainWindow()
         {
@@ -43,15 +43,15 @@ namespace CardGame.Windows
 #endif
             // DEBUG ZONE END
             // die if appdata not found
-            if (appdataPath == "") { throw new Exception("Could not find AppData folder path."); }
+            if (AppDataPath == "") { throw new Exception("Could not find AppData folder path."); }
             // init folders
-            folders = new()
+            Folders = new()
             {
-                { "saves", appdataPath + "Saves\\" },
-                { "gamehistory", appdataPath + "History\\" }
+                { "saves", AppDataPath + "Saves\\" },
+                { "gamehistory", AppDataPath + "History\\" }
             };
             // make folder if not there
-            foreach (var folder in folders.Values)
+            foreach (var folder in Folders.Values)
             {
                 if (!Directory.Exists(folder)) { Directory.CreateDirectory(folder); }
             }
@@ -60,12 +60,12 @@ namespace CardGame.Windows
             InitializeAudio();
             InitializeComponent();
             // Apply fullscreen setting
-            ToggleFullscreen(Properties.Settings.Default.isFullscreen ? FullscreenMode.Fullscreen : FullscreenMode.Windowed);
-            Views.Add("Menu", new Views.MainMenu());
-            Views.Add("Settings", new Views.Settings());
-            Views.Add("History", new Views.GameHistory());
-            Views.Add("Solitaire", new Views.Solitaire(empty: true, silent: true));
-            Views.Add("Blackjack", new Views.Blackjack(silent: true));
+            ToggleFullscreen(Properties.Settings.Default.IsFullscreen ? FullscreenMode.FULLSCREEN : FullscreenMode.WINDOWED);
+            views.Add("Menu", new Views.MainMenu());
+            views.Add("Settings", new Views.Settings());
+            views.Add("History", new Views.GameHistory());
+            views.Add("Solitaire", new Views.Solitaire(empty: true, silent: true));
+            views.Add("Blackjack", new Views.Blackjack(silent: true));
             KeyDown += WindowKeyHandler;
             NavView("Menu");
         }
@@ -84,33 +84,33 @@ namespace CardGame.Windows
                         return;
                 }
             }
-            if (!Views.ContainsKey(target))
+            if (!views.ContainsKey(target))
             {
                 throw new ArgumentException($"No view found for target {target}");
             }
             // if resettable, reset the view
-            if (Views[target] is CardGame.IResettable resettable)
+            if (views[target] is CardGame.IResettable resettable)
             {
-                Views[target] = resettable.Reset();
+                views[target] = resettable.Reset();
             }
-            ScreenHost.Content = Views[target];
+            ScreenHost.Content = views[target];
         }
 
         private void InitializeAudio()
         {
-            if (music == null)
+            if (Music == null)
             {
                 musicReady = false;   // reset ready
                 try
                 {
-                    music = new MediaPlayer();
-                    music.Volume = Properties.Settings.Default.VolumeMusic;
-                    music.MediaEnded += (s, e) => { music.Position = TimeSpan.Zero; };
-                    music.MediaOpened += async (s, e) => { musicReady = true; await Task.Delay(500); music?.Play(); };
-                    music.MediaFailed += (s, e) =>
+                    Music = new MediaPlayer();
+                    Music.Volume = Properties.Settings.Default.VolumeMusic;
+                    Music.MediaEnded += (s, e) => { Music.Position = TimeSpan.Zero; };
+                    Music.MediaOpened += async (s, e) => { musicReady = true; await Task.Delay(500); Music?.Play(); };
+                    Music.MediaFailed += (s, e) =>
                     {
                         System.Console.Error.WriteLine($"Failed to load audio: {e.ErrorException?.Message}");
-                        music = null;
+                        Music = null;
                     };
 
                     // Use file:// URI with application base directory
@@ -121,16 +121,16 @@ namespace CardGame.Windows
                     if (!System.IO.File.Exists(audioPath))
                     {
                         System.Console.Error.WriteLine($"Audio file not found at: {audioPath}");
-                        music = null;
+                        Music = null;
                         return;
                     }
 
-                    music.Open(new Uri(audioPath, UriKind.Absolute));
+                    Music.Open(new Uri(audioPath, UriKind.Absolute));
                 }
                 catch (Exception ex)
                 {
                     System.Console.Error.WriteLine($"Failed to initialize sound: {ex.Message}");
-                    music = null;
+                    Music = null;
                 }
             }
         }
@@ -148,11 +148,11 @@ namespace CardGame.Windows
 
         private void ContinueGame()
         {
-            if (File.Exists(folders["saves"] + "autosave.sav"))
+            if (File.Exists(Folders["saves"] + "autosave.sav"))
             {
                 try
                 {
-                    using (var stream = new FileStream(folders["saves"] + "autosave.sav", FileMode.Open, FileAccess.Read))
+                    using (var stream = new FileStream(Folders["saves"] + "autosave.sav", FileMode.Open, FileAccess.Read))
                     {
                         var reader = new BinaryReader(stream);
                         var magic = ReadMagicString(reader);
@@ -162,9 +162,9 @@ namespace CardGame.Windows
                             case "SAVE_SOLITAIRE_KLONDIKE":
                                 // Bypass NavView to avoid Reset() creating a fresh game
                                 var solitaire = new Views.Solitaire(empty: true);
-                                Views["Solitaire"] = solitaire;
+                                views["Solitaire"] = solitaire;
                                 ScreenHost.Content = solitaire;
-                                solitaire?.LoadGameAsync(folders["saves"] + "autosave.sav");
+                                solitaire?.LoadGameAsync(Folders["saves"] + "autosave.sav");
                                 break;
                             default:
                                 MessageBox.Show("Unknown save format.", "Load Failed", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -192,8 +192,8 @@ namespace CardGame.Windows
                     e.Handled = true;  // Prevent default behavior
                     try
                     {
-                        Directory.CreateDirectory(folders["saves"]);  // Ensure folder exists
-                        await continuable.SaveGameAsync(folders["saves"] + "autosave.sav");
+                        Directory.CreateDirectory(Folders["saves"]);  // Ensure folder exists
+                        await continuable.SaveGameAsync(Folders["saves"] + "autosave.sav");
                     }
                     catch (Exception ex)
                     {
@@ -219,7 +219,7 @@ namespace CardGame.Windows
         }
         private void ReturnToMenuDialog(object sender, KeyEventArgs e)
         {
-            if (ScreenHost.Content != Views["Menu"])
+            if (ScreenHost.Content != views["Menu"])
             {
                 var result = MessageBox.Show(this, "Return to menu?", "Confirm Return", MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (result == MessageBoxResult.Yes)
@@ -233,20 +233,20 @@ namespace CardGame.Windows
             if (Application.Current.MainWindow == null) return;
             switch (mode)
             {
-                case FullscreenMode.Fullscreen:
+                case FullscreenMode.FULLSCREEN:
                     Application.Current.MainWindow.WindowStyle = WindowStyle.None;
                     Application.Current.MainWindow.WindowState = WindowState.Maximized;
                     break;
-                case FullscreenMode.Windowed:
+                case FullscreenMode.WINDOWED:
                     Application.Current.MainWindow.WindowStyle = WindowStyle.SingleBorderWindow;
                     Application.Current.MainWindow.WindowState = WindowState.Normal;
                     break;
-                case FullscreenMode.Toggle:
+                case FullscreenMode.TOGGLE:
                     // toggle between maximized and fullscreen
                     if (Application.Current.MainWindow.WindowState == WindowState.Maximized)
-                    { ToggleFullscreen(FullscreenMode.Windowed); }
+                    { ToggleFullscreen(FullscreenMode.WINDOWED); }
                     else
-                    { ToggleFullscreen(FullscreenMode.Fullscreen); }
+                    { ToggleFullscreen(FullscreenMode.FULLSCREEN); }
                     break;
             }
         }
@@ -270,8 +270,8 @@ namespace CardGame
     }
     public enum FullscreenMode : int
     {
-        Toggle = 0,
-        Windowed,
-        Fullscreen,
+        TOGGLE = 0,
+        WINDOWED,
+        FULLSCREEN,
     }
 }

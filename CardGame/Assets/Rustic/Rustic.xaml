@@ -69,10 +69,10 @@
 
     <!-- Suit Icons (Paths or Images) -->
     <!-- Using Paths is better for scaling, but Images work too -->
-    <ImageSource x:Key="Card.Suit.Hearts">Card/heart.png</ImageSource>
-    <ImageSource x:Key="Card.Suit.Diamonds">Card/diamond.png</ImageSource>
-    <ImageSource x:Key="Card.Suit.Clubs">Card/club.png</ImageSource>
-    <ImageSource x:Key="Card.Suit.Spades">Card/spade.png</ImageSource>
+    <ImageSource x:Key="Card.Suit.HEARTS">Card/heart.png</ImageSource>
+    <ImageSource x:Key="Card.Suit.DIAMONDS">Card/diamond.png</ImageSource>
+    <ImageSource x:Key="Card.Suit.CLUBS">Card/club.png</ImageSource>
+    <ImageSource x:Key="Card.Suit.SPADES">Card/spade.png</ImageSource>
 
     <!-- Colors -->
     <SolidColorBrush x:Key="Theme.Color.Red" Color="#D40000"/>

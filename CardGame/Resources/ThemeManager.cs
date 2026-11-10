@@ -8,7 +8,7 @@ namespace CardGame.Resources
 {
     public static class ThemeManager
     {
-        private readonly static List<string> THEMES = new List<string>()
+        private readonly static List<string> themes = new List<string>()
         {
             "Default",
             "Rustic"
@@ -53,7 +53,7 @@ namespace CardGame.Resources
 
         public static List<string> GetThemes()
         {
-            return THEMES;
+            return themes;
         }
     }
 }

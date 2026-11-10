@@ -15,10 +15,10 @@
 10. Checksum: int32 (4 bytes) ← CRC32
 
 ### Card Encoding (1 byte)
-`card = (isFaceDown << 6) | ((value & 0xF) << 2) | (suit & 0x3)`
+`card = (IsFaceDown << 6) | ((value & 0xF) << 2) | (suit & 0x3)`
 - `value`: 1-13 (Ace-King), 0 = null/empty
 - `suit`: H = 0b00, D =0b01 , C = 0b10, S = 0b11
-- `isFaceDown`: boolean
+- `IsFaceDown`: boolean
 - `0x00` explicitly means "no card"
 ---
 ## Game History

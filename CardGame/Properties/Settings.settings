@@ -5,7 +5,7 @@
     <Setting Name="Theme" Type="System.String" Scope="User">
       <Value Profile="(Default)">Default</Value>
     </Setting>
-    <Setting Name="isFullscreen" Type="System.Boolean" Scope="User">
+    <Setting Name="IsFullscreen" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
     </Setting>
     <Setting Name="VolumeSFX" Type="System.Double" Scope="User">

@@ -25,12 +25,9 @@ namespace CardGame.Views
     /// </summary>
     public partial class Blackjack : UserControl, CardGame.IResettable, INotifyPropertyChanged
     {
-        List<Card> DrawPile;
-        List<Card> DiscardPile;
-        private int _rounds = 0;
-        DateTime gameStart;
-        private int _balance;
-        private int _betValue;
+        private List<Card> drawPile;
+        private List<Card> discardPile;
+        private DateTime gameStart;
         private TaskCompletionSource<int>? bet;
         public ObservableCollection<Card> PlayerHand { get; private set; }
         public ObservableCollection<Card> DealerHand { get; private set; }
@@ -49,6 +46,7 @@ namespace CardGame.Views
         public string BetText { get { return "Bet: " + _betValue.ToString(); }  }
         public string RoundText { get { return "Round: " + _rounds.ToString(); } }
 
+        private int _balance;
         public int Balance
         {
             get { return _balance; }
@@ -64,6 +62,7 @@ namespace CardGame.Views
             }
         }
 
+        private int _betValue;
         public int BetValue
         {
             get { return _betValue; }
@@ -78,6 +77,7 @@ namespace CardGame.Views
             }
         }
 
+        private int _rounds = 0;
         public int Rounds
         {
             get { return _rounds; }
@@ -147,22 +147,22 @@ namespace CardGame.Views
             catch { }
         }
         
-        [MemberNotNull(nameof(DrawPile), nameof(DiscardPile), nameof(PlayerHand), nameof(DealerHand))]
+        [MemberNotNull(nameof(drawPile), nameof(discardPile), nameof(PlayerHand), nameof(DealerHand))]
         private void InitializePiles()
         {
-            DrawPile = new List<Card>(52);
-            DiscardPile = new List<Card>(52);
+            drawPile = new List<Card>(52);
+            discardPile = new List<Card>(52);
             PlayerHand = new ObservableCollection<Card>();
             DealerHand = new ObservableCollection<Card>();
             for (int suit = 0; suit < 4; suit++)
             {
                 for (int rank = 1; rank <= 13; rank++)
                 {
-                    DrawPile.Add(new Card(rank, (CardSuit)suit, true));
+                    drawPile.Add(new Card(rank, (CardSuit)suit, true));
                 }
             }
-            DrawPile = DrawPile.Shuffle().ToList();
-            foreach (Card card in DrawPile)
+            drawPile = drawPile.Shuffle().ToList();
+            foreach (Card card in drawPile)
             {
                 DrawPileCanvas.Children.Add(card);
             }
@@ -177,14 +177,14 @@ namespace CardGame.Views
             {
                 var playerCard = DrawCard();
                 if (playerCard == null) { continue; }
-                playerCard.isFaceDown = false;
+                playerCard.IsFaceDown = false;
                 PlayerHand.Add(playerCard);
                 PlayCardSFX();
                 await Task.Delay(500);
                 
                 var dealerCard = DrawCard();
                 if (dealerCard == null) { continue; }
-                dealerCard.isFaceDown = i % 2 == 0;
+                dealerCard.IsFaceDown = i % 2 == 0;
                 DealerHand.Add(dealerCard);
                 PlayCardSFX();
                 await Task.Delay(500);
@@ -214,7 +214,7 @@ namespace CardGame.Views
         {
             var card = DrawCard();
             if(card == null) { return; }
-            card.isFaceDown = false;
+            card.IsFaceDown = false;
             PlayerHand.Add(card);
             PlayCardSFX();
 
@@ -222,28 +222,28 @@ namespace CardGame.Views
 
             if (GetHandValue(PlayerHand) > 21)
             {
-                DiscardPile.AddRange(PlayerHand);
+                discardPile.AddRange(PlayerHand);
                 PlayerHand.Clear();
-                EndGame(GAME_END.PlayerBust);
+                EndGame(GAME_END.PLAYER_BUST);
             }
         }
 
         private async void Stand(object sender, RoutedEventArgs e)
         {
             // Reveal dealer's hidden card
-            foreach (var card in DealerHand) card.isFaceDown = false;
+            foreach (var card in DealerHand) card.IsFaceDown = false;
             DealerScore.Text = Convert.ToString(GetHandValue(DealerHand));
 
             // Dealer AI: hit until 17+
-            while (GetHandValue(DealerHand) < 17 && DrawPile.Count > 0)
+            while (GetHandValue(DealerHand) < 17 && drawPile.Count > 0)
             {
                 var card = DrawCard();
                 if(card == null) { return; }
-                card.isFaceDown = false;
+                card.IsFaceDown = false;
                 DealerHand.Add(card);
                 PlayCardSFX();
                 DealerScore.Text = Convert.ToString(GetHandValue(DealerHand));
-                if (GetHandValue(DealerHand) > 21) { EndGame(GAME_END.DealerBust); return; }
+                if (GetHandValue(DealerHand) > 21) { EndGame(GAME_END.DEALER_BUST); return; }
                 await Task.Delay(500);
             }
             EndGame(DetermineWinner());
@@ -257,52 +257,52 @@ namespace CardGame.Views
             // THE BIG ONE (apparently) (casinos suck ngl, have to implement this thing for no reason)
             if(IsNaturalBlackjack(PlayerHand) || IsNaturalBlackjack(DealerHand))
             {
-                if(IsNaturalBlackjack(PlayerHand) && IsNaturalBlackjack(DealerHand)) { return GAME_END.Tie; }
-                if(IsNaturalBlackjack(PlayerHand)) { return GAME_END.PlayerBlackjack; }
-                return GAME_END.DealerBlackjack;
+                if(IsNaturalBlackjack(PlayerHand) && IsNaturalBlackjack(DealerHand)) { return GAME_END.TIE; }
+                if(IsNaturalBlackjack(PlayerHand)) { return GAME_END.PLAYER_BLACKJACK; }
+                return GAME_END.DEALER_BLACKJACK;
             }
             // if tied, tie
-            if(playerScore == dealerScore) { return GAME_END.Tie; }
-            if(playerScore > dealerScore) { return GAME_END.PlayerScore; }
-            if(playerScore < dealerScore) { return GAME_END.DealerScore; }
+            if(playerScore == dealerScore) { return GAME_END.TIE; }
+            if(playerScore > dealerScore) { return GAME_END.PLAYER_SCORE; }
+            if(playerScore < dealerScore) { return GAME_END.DEALER_SCORE; }
             // emergency default
-            return GAME_END.Tie;
+            return GAME_END.TIE;
         }
 
         private void EndGame(GAME_END endCause)
         {
             // Move all hands to discard pile for recycling
-            DiscardPile.AddRange(PlayerHand);
-            DiscardPile.AddRange(DealerHand);
+            discardPile.AddRange(PlayerHand);
+            discardPile.AddRange(DealerHand);
             PlayerHand.Clear();
             DealerHand.Clear();
 
             GameControls.Visibility = Visibility.Hidden;
             switch(endCause)
             {
-                case GAME_END.Tie:
+                case GAME_END.TIE:
                     Alert.Text = "Tie!";
                     Balance += BetValue;
                     break;
-                case GAME_END.DealerScore:
+                case GAME_END.DEALER_SCORE:
                     Alert.Text = "You Lost!";
                     break;
-                case GAME_END.PlayerScore:
+                case GAME_END.PLAYER_SCORE:
                     Alert.Text = "You Won!";
                     Balance += 2 * BetValue;
                     break;
-                case GAME_END.DealerBlackjack:
+                case GAME_END.DEALER_BLACKJACK:
                     Alert.Text = "You Lost!";
                     break;
-                case GAME_END.PlayerBlackjack:
+                case GAME_END.PLAYER_BLACKJACK:
                     Alert.Text = "Blackjack!";
                     Balance += (int)(2.5 * BetValue);
                     break;
-                case GAME_END.PlayerBust:
+                case GAME_END.PLAYER_BUST:
                     GameControls.Visibility = Visibility.Collapsed;
                     Alert.Text = "Bust! You Lose!";
                     break;
-                case GAME_END.DealerBust:
+                case GAME_END.DEALER_BUST:
                     GameControls.Visibility = Visibility.Collapsed;
                     Alert.Text = "You Won!";
                     Balance += 2 * BetValue;
@@ -329,10 +329,10 @@ namespace CardGame.Views
 
         private Card? DrawCard()
         {
-            if(DrawPile.Count <= 0) { RefillDraw(); }
-            if(DrawPile.Count <= 0) { return null; }
-            Card card = DrawPile[^1];
-            DrawPile.Remove(card);
+            if(drawPile.Count <= 0) { RefillDraw(); }
+            if(drawPile.Count <= 0) { return null; }
+            Card card = drawPile[^1];
+            drawPile.Remove(card);
             DrawPileCanvas.Children.Remove(card);
             
             // Clear Canvas attached properties so they don't interfere with ItemsControl layout
@@ -351,7 +351,7 @@ namespace CardGame.Views
             foreach (Card card in hand)
             {
                 // skip hidden if set
-                if (!includeHidden && card.isFaceDown) { continue; }
+                if (!includeHidden && card.IsFaceDown) { continue; }
                 if (card.Value == 1) // Ace
                 {
                     aces++;
@@ -379,17 +379,17 @@ namespace CardGame.Views
         private bool IsNaturalBlackjack(ObservableCollection<Card> hand)
         {
             if (hand.Count != 2) return false;
-            if (hand.Any(c => c.isFaceDown)) return false;
+            if (hand.Any(c => c.IsFaceDown)) return false;
             
             var values = hand.Select(c => c.Value).OrderBy(v => v).ToList();
             return values[0] == 1 && values[1] >= 10; // Ace + 10/Face
         }
         private void RefillDraw()
         {
-            DrawPile = DiscardPile.Shuffle().ToList();
-            foreach(Card card in DrawPile)
+            drawPile = discardPile.Shuffle().ToList();
+            foreach(Card card in drawPile)
             {
-                card.isFaceDown = true;
+                card.IsFaceDown = true;
                 card.Margin = new Thickness(0);
                 if (!DrawPileCanvas.Children.Contains(card))
                 { DrawPileCanvas.Children.Add(card); }
@@ -417,13 +417,13 @@ namespace CardGame.Views
         }
         private enum GAME_END : byte
         {
-            Tie,
-            DealerScore,
-            PlayerScore,
-            DealerBlackjack,
-            PlayerBlackjack,
-            PlayerBust,
-            DealerBust
+            TIE,
+            DEALER_SCORE,
+            PLAYER_SCORE,
+            DEALER_BLACKJACK,
+            PLAYER_BLACKJACK,
+            PLAYER_BUST,
+            DEALER_BUST
         }
     }
 }

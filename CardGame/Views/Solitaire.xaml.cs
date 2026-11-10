@@ -24,9 +24,9 @@ namespace CardGame.Views
     /// </summary>
     public partial class Solitaire : UserControl, CardGame.IResettable, CardGame.IContinuable
     {
-        public readonly List<Card> _stockCards = new();
-        public readonly List<Card> _wasteCards = new();
-        public readonly List<Card>[] _tableauPiles = new List<Card>[7];
+        public readonly List<Card> StockCardData = new();
+        public readonly List<Card> WasteCardData = new();
+        public readonly List<Card>[] TableauPilesData = new List<Card>[7];
         private readonly List<Canvas> TableauCardList;
 
         private MediaPlayer? sfx;
@@ -39,7 +39,7 @@ namespace CardGame.Views
         public Solitaire(bool empty = false, bool silent = false)
         {
             InitializeComponent();
-            for (int i = 0; i < 7; i++) { _tableauPiles[i] = new List<Card>(); }
+            for (int i = 0; i < 7; i++) { TableauPilesData[i] = new List<Card>(); }
             TableauCardList = new List<Canvas>
             {
                 TableauCards0, TableauCards1, TableauCards2, TableauCards3, TableauCards4, TableauCards5, TableauCards6
@@ -70,7 +70,7 @@ namespace CardGame.Views
                 {
                     var card = Deck.Last();
                     Deck.Remove(card);
-                    if (j == i) { card.isFaceDown = false; }
+                    if (j == i) { card.IsFaceDown = false; }
                     AddCardToTableau(i, card);
                     PlayCardSFX();
                     await Task.Delay(100);
@@ -79,8 +79,8 @@ namespace CardGame.Views
             // add remaining cards to stock
             foreach (var card in Deck)
             {
-                card.isFaceDown = true;
-                _stockCards.Add(card);
+                card.IsFaceDown = true;
+                StockCardData.Add(card);
             }
             _gameStart = DateTime.UtcNow;
         }
@@ -126,18 +126,18 @@ namespace CardGame.Views
         private void DrawCardFromStock(object sender, MouseButtonEventArgs e)
         {
             // if everything is empty, do nothing
-            if (_stockCards.Count + _wasteCards.Count == 0) return;
+            if (StockCardData.Count + WasteCardData.Count == 0) return;
 
             // if not empty, draw top card
-            if (_stockCards.Count > 0)
+            if (StockCardData.Count > 0)
             {
-                var card = _stockCards[^1];
-                _stockCards.RemoveAt(_stockCards.Count - 1);
-                card.isFaceDown = false;
-                _wasteCards.Add(card);
+                var card = StockCardData[^1];
+                StockCardData.RemoveAt(StockCardData.Count - 1);
+                card.IsFaceDown = false;
+                WasteCardData.Add(card);
                 PlayCardSFX();
                 // if empty after drawing, draw text instead of card
-                StockPile.Child = _stockCards.Count > 0 ? new Card { DataContext = _stockCards.Last() } : new TextBlock
+                StockPile.Child = StockCardData.Count > 0 ? new Card { DataContext = StockCardData.Last() } : new TextBlock
                 {
                     Text = "🂠",
                     FontSize = 40,
@@ -149,16 +149,16 @@ namespace CardGame.Views
             // if empty, reset stock from waste
             else
             {
-                _stockCards.AddRange(_wasteCards);
-                _stockCards.Reverse();
-                _wasteCards.Clear();
+                StockCardData.AddRange(WasteCardData);
+                StockCardData.Reverse();
+                WasteCardData.Clear();
                 // flip all cards face down
-                foreach (var card in _stockCards)
+                foreach (var card in StockCardData)
                 {
-                    card.isFaceDown = true;
+                    card.IsFaceDown = true;
                 }
                 // render card to represent stock pile
-                StockPile.Child = new Card { DataContext = _stockCards.Last() };
+                StockPile.Child = new Card { DataContext = StockCardData.Last() };
             }
 
             // Update UI
@@ -168,23 +168,23 @@ namespace CardGame.Views
         private void UpdateWastePile()
         {
             WasteCards.Children.Clear();
-            if (_wasteCards.Count > 0)
+            if (WasteCardData.Count > 0)
             {
-                WasteCards.Children.Add(_wasteCards[^1]);
+                WasteCards.Children.Add(WasteCardData[^1]);
             }
         }
 
         private void AddCardToTableau(int pileIndex, Card cardModel)
         {
             // offset by 20px
-            int cardIndex = _tableauPiles[pileIndex].Count;
+            int cardIndex = TableauPilesData[pileIndex].Count;
             Canvas.SetTop(cardModel, cardIndex * 20);
             Canvas.SetZIndex(cardModel, cardIndex + 1);
 
             Canvas pileContainer = (Canvas)FindName($"TableauCards{pileIndex}");
             pileContainer?.Children.Add(cardModel);
 
-            _tableauPiles[pileIndex].Add(cardModel);
+            TableauPilesData[pileIndex].Add(cardModel);
             PlayCardSFX();
         }
         public void HandleCardDrop(List<Card> dragStack, Canvas targetPile)
@@ -235,19 +235,19 @@ namespace CardGame.Views
             // rerender
             if (targetPileIndex < 7)
             {
-                foreach (Card card in _tableauPiles[targetPileIndex])
+                foreach (Card card in TableauPilesData[targetPileIndex])
                 { 
                     card.UpdateVisuals();
-                    Canvas.SetTop(card, _tableauPiles[targetPileIndex].IndexOf(card) * 20);
-                    Canvas.SetZIndex(card, _tableauPiles[targetPileIndex].IndexOf(card) + 1);
+                    Canvas.SetTop(card, TableauPilesData[targetPileIndex].IndexOf(card) * 20);
+                    Canvas.SetZIndex(card, TableauPilesData[targetPileIndex].IndexOf(card) + 1);
                 }
             }
             if (sourcePile < 7)
             {
-                foreach (Card card in _tableauPiles[sourcePile])
+                foreach (Card card in TableauPilesData[sourcePile])
                 {
                     card.UpdateVisuals();
-                    Canvas.SetTop(card, _tableauPiles[sourcePile].IndexOf(card) * 20);
+                    Canvas.SetTop(card, TableauPilesData[sourcePile].IndexOf(card) * 20);
                     Canvas.SetZIndex(card, 1);
                 }
             }
@@ -273,18 +273,18 @@ namespace CardGame.Views
             if (bottomCard == null) return false;
 
             // Can't move face-down cards
-            if (bottomCard.isFaceDown) return false;
+            if (bottomCard.IsFaceDown) return false;
 
             // Empty tableau can only accept Kings
             if (targetPile < 7)
             {
-                if (_tableauPiles[targetPile].Count == 0)
+                if (TableauPilesData[targetPile].Count == 0)
                 {
                     return bottomCard.Value == 13; // King only
                 }
 
                 // Check top card of target pile
-                Card targetTopCard = _tableauPiles[targetPile][^1];
+                Card targetTopCard = TableauPilesData[targetPile][^1];
                 return IsValidTableauMove(bottomCard, targetTopCard);
             }
 
@@ -295,10 +295,10 @@ namespace CardGame.Views
                 Canvas? FoundationPile = null;
                 switch(dragStack[0].Suit)
                 {
-                    case CardSuit.Hearts: FoundationPile = (Canvas)FindName("FoundationCards0"); break;
-                    case CardSuit.Diamonds: FoundationPile = (Canvas)FindName("FoundationCards1"); break;
-                    case CardSuit.Clubs: FoundationPile = (Canvas)FindName("FoundationCards2"); break;
-                    case CardSuit.Spades: FoundationPile = (Canvas)FindName("FoundationCards3"); break;
+                    case CardSuit.HEARTS: FoundationPile = (Canvas)FindName("FoundationCards0"); break;
+                    case CardSuit.DIAMONDS: FoundationPile = (Canvas)FindName("FoundationCards1"); break;
+                    case CardSuit.CLUBS: FoundationPile = (Canvas)FindName("FoundationCards2"); break;
+                    case CardSuit.SPADES: FoundationPile = (Canvas)FindName("FoundationCards3"); break;
                 }
                 if (FoundationPile != null)
                 {
@@ -325,14 +325,14 @@ namespace CardGame.Views
             {
                 foreach (var card in dragStack)
                 {
-                    _tableauPiles[sourcePile].Remove(card);
+                    TableauPilesData[sourcePile].Remove(card);
                     TableauCardList[sourcePile].Children.Remove(card);
                 }
             }
             else if (sourcePile == 7)
             {
                 if (dragStack.Count > 1) { throw new InvalidOperationException("Can't move multiple cards from waste pile"); }
-                _wasteCards.Remove(dragStack[0]);
+                WasteCardData.Remove(dragStack[0]);
                 WasteCards.Children.Remove(dragStack[0]);
             }
 
@@ -341,7 +341,7 @@ namespace CardGame.Views
             {
                 foreach (var card in dragStack)
                 {
-                    _tableauPiles[targetPile].Add(card);
+                    TableauPilesData[targetPile].Add(card);
                     TableauCardList[targetPile].Children.Add(card);
                 }
             }
@@ -350,10 +350,10 @@ namespace CardGame.Views
                 Canvas? FoundationPile = null;
                 switch (dragStack[0].Suit)
                 {
-                    case CardSuit.Hearts: FoundationPile = (Canvas)FindName("FoundationCards0"); break;
-                    case CardSuit.Diamonds: FoundationPile = (Canvas)FindName("FoundationCards1"); break;
-                    case CardSuit.Clubs: FoundationPile = (Canvas)FindName("FoundationCards2"); break;
-                    case CardSuit.Spades: FoundationPile = (Canvas)FindName("FoundationCards3"); break;
+                    case CardSuit.HEARTS: FoundationPile = (Canvas)FindName("FoundationCards0"); break;
+                    case CardSuit.DIAMONDS: FoundationPile = (Canvas)FindName("FoundationCards1"); break;
+                    case CardSuit.CLUBS: FoundationPile = (Canvas)FindName("FoundationCards2"); break;
+                    case CardSuit.SPADES: FoundationPile = (Canvas)FindName("FoundationCards3"); break;
                 }
                 if (FoundationPile != null)
                 {
@@ -365,17 +365,17 @@ namespace CardGame.Views
             }
 
             // Flip new top card of source pile
-            if (sourcePile < 7) { _tableauPiles[sourcePile].LastOrDefault()?.isFaceDown = false; }
+            if (sourcePile < 7) { TableauPilesData[sourcePile].LastOrDefault()?.IsFaceDown = false; }
         }
 
         private void SnapBackToSource(List<Card> dragStack, int sourcePile)
         {
             if (sourcePile < 7)
             {
-                foreach (Card card in _tableauPiles[sourcePile])
+                foreach (Card card in TableauPilesData[sourcePile])
                 {
                     // move to correct spot in pile
-                    int cardIndex = _tableauPiles[sourcePile].IndexOf(card);
+                    int cardIndex = TableauPilesData[sourcePile].IndexOf(card);
                     // position 0 on X and index*20px Y
                     Canvas.SetLeft(card, 0);
                     Canvas.SetTop(card, cardIndex * 20);
@@ -386,7 +386,7 @@ namespace CardGame.Views
             }
             if (sourcePile == 7)
             {
-                Card card = _wasteCards[^1];
+                Card card = WasteCardData[^1];
                 // position is (0,0), no offset
                 Canvas.SetLeft(card, 0);
                 Canvas.SetTop(card, 0);
@@ -397,10 +397,10 @@ namespace CardGame.Views
         }
         public int FindSourcePile(Card cardModel)
         {
-            if (_wasteCards.Contains(cardModel)) return 7;
+            if (WasteCardData.Contains(cardModel)) return 7;
 
             for (int i = 0; i < 7; i++)
-                if (_tableauPiles[i].Contains(cardModel))
+                if (TableauPilesData[i].Contains(cardModel))
                     return i;
 
             return -1;
@@ -414,7 +414,7 @@ namespace CardGame.Views
             TimeSpan duration = DateTime.UtcNow - _gameStart;
             GameHistory.LogGame(new GameLogEntry("Solitaire", duration, MoveCount, Score));
             // delete autosave
-            var savePath = ((MainWindow)System.Windows.Application.Current.MainWindow).folders["saves"] + "autosave.sav";
+            var savePath = ((MainWindow)System.Windows.Application.Current.MainWindow).Folders["saves"] + "autosave.sav";
             if (File.Exists(savePath))
             {
                 File.Delete(savePath);
@@ -433,11 +433,11 @@ namespace CardGame.Views
         private void Clear()
         {
             // clear virtual piles
-            _stockCards.Clear();
-            _wasteCards.Clear();
+            StockCardData.Clear();
+            WasteCardData.Clear();
             for (int i = 0; i < 7; i++)
             {
-                _tableauPiles[i].Clear();
+                TableauPilesData[i].Clear();
                 // clear UI piles
                 TableauCardList[i].Children.Clear();
             }
@@ -479,9 +479,9 @@ namespace CardGame.Views
             bw.Write(DateTime.UtcNow.Ticks);
     
             // COUNT DRACULA CATNIP
-            bw.Write(_stockCards.Count);
-            bw.Write(_wasteCards.Count);
-            foreach (var pile in _tableauPiles) bw.Write(pile.Count);
+            bw.Write(StockCardData.Count);
+            bw.Write(WasteCardData.Count);
+            foreach (var pile in TableauPilesData) bw.Write(pile.Count);
 
             // choke on foundation because it has no dataside
             for(int i = 0; i < 4; i++)
@@ -491,9 +491,9 @@ namespace CardGame.Views
             }
     
             // meat of the data
-            WritePile(bw, _stockCards);
-            WritePile(bw, _wasteCards);
-            foreach (var pile in _tableauPiles) WritePile(bw, pile);
+            WritePile(bw, StockCardData);
+            WritePile(bw, WasteCardData);
+            foreach (var pile in TableauPilesData) WritePile(bw, pile);
     
             // candy of the data, a.k.a. scientist handshake, a.k.a. checksum
             byte[] data = ms.ToArray();
@@ -548,9 +548,9 @@ namespace CardGame.Views
 
                 Clear(); // clear everything out...
                 // ...and set game state
-                _stockCards.AddRange(stockCards);
-                _wasteCards.AddRange(wasteCards);
-                for (int i = 0; i < 7; i++) { _tableauPiles[i].Clear(); _tableauPiles[i].AddRange(tableauPiles[i]); }
+                StockCardData.AddRange(stockCards);
+                WasteCardData.AddRange(wasteCards);
+                for (int i = 0; i < 7; i++) { TableauPilesData[i].Clear(); TableauPilesData[i].AddRange(tableauPiles[i]); }
                 RebuildFoundations(foundationCounts);   // tf did i do to choke on the foundations i will never know (this will be a fix branch)
 
                 // sync UI
@@ -602,8 +602,8 @@ namespace CardGame.Views
         private void UpdateUI()
         {
             // Rebuild stock pile visual
-            StockPile.Child = _stockCards.Count > 0 
-                ? new Card { DataContext = _stockCards.Last() }
+            StockPile.Child = StockCardData.Count > 0 
+                ? new Card { DataContext = StockCardData.Last() }
                 : new TextBlock
                 {
                     Text = "🂠",
@@ -620,10 +620,10 @@ namespace CardGame.Views
             for (int i = 0; i < 7; i++)
             {
                 TableauCardList[i].Children.Clear();
-                foreach (var card in _tableauPiles[i])
+                foreach (var card in TableauPilesData[i])
                 {
                     TableauCardList[i].Children.Add(card);
-                    Canvas.SetTop(card, _tableauPiles[i].IndexOf(card) * 20);
+                    Canvas.SetTop(card, TableauPilesData[i].IndexOf(card) * 20);
                     card.UpdateVisuals();
                 }
             }

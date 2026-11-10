@@ -26,12 +26,12 @@ namespace CardGame.Resources
         public static List<Card> DragStack { get; set; } = new();
         public static Card? DragSourceCard { get; set; } = null;
 
-        private bool _isDragging = false;
-        private Point _startPoint;
-        private Point _originalLeft, _originalTop;
+        private bool isDragging = false;
+        private Point startPoint;
+        private Point originalPoint;
         public int Value { get { return data.Value; } set { data.Value = value; OnPropertyChanged(nameof(Value)); } }
         public CardSuit Suit { get { return data.Suit; } set { data.Suit = value; OnPropertyChanged(nameof(Suit)); } }
-        public bool isFaceDown { get { return data.isFaceDown; } set { data.isFaceDown = value; OnPropertyChanged(nameof(isFaceDown)); } }
+        public bool IsFaceDown { get { return data.IsFaceDown; } set { data.IsFaceDown = value; OnPropertyChanged(nameof(IsFaceDown)); } }
         public bool Color() => data.IsRed;  // true for red, false for black
         public Card()
         {
@@ -60,7 +60,7 @@ namespace CardGame.Resources
         public Card(byte encoded)
         {
             /* 0bf0vvvvss
-             * f = isFaceDown
+             * f = IsFaceDown
              * v = Value
              * s = Suit
              * 0 = unused
@@ -72,7 +72,7 @@ namespace CardGame.Resources
             {
                 data = new CardData
                 {
-                    isFaceDown = (encoded & 0x80) != 0,
+                    IsFaceDown = (encoded & 0x80) != 0,
                     Value = (encoded >> 2) & 0x0F,
                     Suit = (CardSuit)(encoded & 0x03)
                 };
@@ -100,17 +100,17 @@ namespace CardGame.Resources
             }
 
             // 1. Handle Face Down/Up
-            Part_Back.Visibility = data.isFaceDown ? Visibility.Visible : Visibility.Hidden;
-            Part_Front.Visibility = data.isFaceDown ? Visibility.Hidden : Visibility.Visible;
+            Part_Back.Visibility = data.IsFaceDown ? Visibility.Visible : Visibility.Hidden;
+            Part_Front.Visibility = data.IsFaceDown ? Visibility.Hidden : Visibility.Visible;
             
-            if (data.isFaceDown) return;
+            if (data.IsFaceDown) return;
 
             // 2. Set Colors (Red/Black)
             var colorKey = data.IsRed ? "Theme.Color.Red" : "Theme.Color.Black";
             var brush = TryFindResource(colorKey) as SolidColorBrush;
             Part_TopValue.Foreground = brush;
             Part_BottomValue.Foreground = brush;
-
+            
             // 3. Set Text
             Part_TopValue.Text = data.DisplayValue;
             Part_BottomValue.Text = data.DisplayValue;
@@ -127,14 +127,14 @@ namespace CardGame.Resources
         }
         private void MousePickUp(object sender, MouseButtonEventArgs e)
         {
-            if (isFaceDown) return;
+            if (IsFaceDown) return;
             
-            _isDragging = true;
-            _startPoint = e.GetPosition(this);
-            _originalLeft = new Point(Canvas.GetLeft(this), Canvas.GetTop(this));
+            isDragging = true;
+            startPoint = e.GetPosition(this);
+            originalPoint = new Point(Canvas.GetLeft(this), Canvas.GetTop(this));
 
             BuildDragStack(this);
-            if (DragStack.Count == 0) { _isDragging = false; return; }
+            if (DragStack.Count == 0) { isDragging = false; return; }
             
             Canvas.SetZIndex(this, 100);
             
@@ -155,25 +155,25 @@ namespace CardGame.Resources
         }
         private void MouseMovement(object sender, MouseEventArgs e)
         {
-            if (!_isDragging) return;
+            if (!isDragging) return;
 
             var currentPosition = e.GetPosition((UIElement)Parent);
-            double offsetX = currentPosition.X - _startPoint.X;
-            double offsetY = currentPosition.Y - _startPoint.Y;
-
+            double offsetX = currentPosition.X - startPoint.X;
+            double offsetY = currentPosition.Y - startPoint.Y;
+            
             // Move all cards in the drag stack
             for (int i = 0; i < DragStack.Count; i++)
             {
                 var cardUI = DragStack[i];
-                Canvas.SetLeft(cardUI, _originalLeft.X + offsetX);
-                Canvas.SetTop(cardUI, _originalTop.Y + offsetY + (i * 25)); // Maintain cascade
+                Canvas.SetLeft(cardUI, originalPoint.X + offsetX);
+                Canvas.SetTop(cardUI, originalPoint.Y + offsetY + (i * 25)); // Maintain cascade
             }
         }
         private void MouseDrop(object sender, MouseButtonEventArgs e)
         {
-            if (!_isDragging) return;
+            if (!isDragging) return;
             if (DragStack.Count == 0) return;
-            _isDragging = false;
+            isDragging = false;
             this.ReleaseMouseCapture();
 
             // RESTORE: Reset source tableau canvas z-index
@@ -210,9 +210,9 @@ namespace CardGame.Resources
 
             Solitaire? solitaire = FindParent<Solitaire>(this);
             if (solitaire == null) return;
-
+            
             // waste pile override
-            if (solitaire._wasteCards.Contains(this))
+            if (solitaire.WasteCardData.Contains(this))
             {
                 DragStack.Add(this);
                 return;
@@ -220,7 +220,7 @@ namespace CardGame.Resources
 
             for (int i = 0; i < 7; i++)
             {
-                var pile = solitaire._tableauPiles[i];
+                var pile = solitaire.TableauPilesData[i];
                 int cardIndex = pile.IndexOf(this);
 
                 if (cardIndex >= 0)
@@ -243,7 +243,7 @@ namespace CardGame.Resources
                         var below = pile[j - 1];
 
                         // Stop if face-down encountered
-                        if (current.isFaceDown) { throw new ArgumentException("Somehow, you got a face-down card on top of a face-up one."); }
+                        if (current.IsFaceDown) { throw new ArgumentException("Somehow, you got a face-down card on top of a face-up one."); }
 
                         // Validate sequence: descending rank, alternating color
                         if (current.Value != below.Value - 1 ||
@@ -274,11 +274,11 @@ namespace CardGame.Resources
 
             for (int i = 0; i < 7; i++)
             {
-                if (solitaire._tableauPiles[i].Contains(cardModel))
+                if (solitaire.TableauPilesData[i].Contains(cardModel))
                 {
-                    foreach (Card card in solitaire._tableauPiles[i]) { card.UpdateVisuals(); }
+                    foreach (Card card in solitaire.TableauPilesData[i]) { card.UpdateVisuals(); }
                     Canvas.SetLeft(this, 0);
-                    Canvas.SetTop(this, solitaire._tableauPiles[i].IndexOf(cardModel) * 20);
+                    Canvas.SetTop(this, solitaire.TableauPilesData[i].IndexOf(cardModel) * 20);
                     break;
                 }
             }
@@ -325,7 +325,7 @@ namespace CardGame.Resources
         public static byte CardToByte(Card card)
         {
             if (card == null) return 0x00; // 0x00 indicates no card
-            byte faceDown = (byte)(card.isFaceDown ? 0x80 : 0x00); // 1 bit for face down, in the highest bit
+            byte faceDown = (byte)(card.IsFaceDown ? 0x80 : 0x00); // 1 bit for face down, in the highest bit
             byte value = (byte)((card.Value & 0x0F) << 2); // 4 bits for value (1-13)
             byte suit = (byte)((byte)card.Suit & 0x03); // 2 bits for suit (0-3)
             return (byte)(faceDown | value | suit);
@@ -336,21 +336,21 @@ namespace CardGame.Resources
     {
         public int Value { get; set; }
         public CardSuit Suit { get; set; }
-        public bool isFaceDown { get; set; }
+        public bool IsFaceDown { get; set; }
         public CardData()
         {
             Value = 0;
-            Suit = CardSuit.None;
-            isFaceDown = false;
+            Suit = CardSuit.NONE;
+            IsFaceDown = false;
         }
         public CardData(int value, CardSuit suit, bool isfacedown = false)
         {
             Value = value;
             Suit = suit;
-            isFaceDown = isfacedown;
+            IsFaceDown = isfacedown;
         }
-        public bool IsRed => Suit == CardSuit.Hearts || Suit == CardSuit.Diamonds;
-        public bool IsBlack => Suit == CardSuit.Clubs || Suit == CardSuit.Spades;
+        public bool IsRed => Suit == CardSuit.HEARTS || Suit == CardSuit.DIAMONDS;
+        public bool IsBlack => Suit == CardSuit.CLUBS || Suit == CardSuit.SPADES;
         public string DisplayValue => Value switch
         {
             1 => "A",
@@ -378,11 +378,11 @@ namespace CardGame.Resources
     }
     public enum CardSuit : byte
     {
-        None = 0xff,
-        Hearts = 0b00,
-        Diamonds = 0b01,
-        Clubs = 0b10,
-        Spades = 0b11
+        NONE = 0xff,
+        HEARTS = 0b00,
+        DIAMONDS = 0b01,
+        CLUBS = 0b10,
+        SPADES = 0b11
     }
 }
 namespace CardGame
@@ -391,11 +391,11 @@ namespace CardGame
     {
         public static CardSuit ToCardSuit(int suit) => suit switch
         {
-            0 => CardSuit.Hearts,
-            1 => CardSuit.Diamonds,
-            2 => CardSuit.Clubs,
-            3 => CardSuit.Spades,
-            _ => CardSuit.None
+            0 => CardSuit.HEARTS,
+            1 => CardSuit.DIAMONDS,
+            2 => CardSuit.CLUBS,
+            3 => CardSuit.SPADES,
+            _ => CardSuit.NONE
         };
     }
 }

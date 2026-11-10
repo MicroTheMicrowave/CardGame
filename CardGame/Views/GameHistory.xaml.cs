@@ -23,7 +23,7 @@ namespace CardGame.Views
     public partial class GameHistory : UserControl, IResettable
     {
         private static ObservableCollection<GameLogEntry> gameLog { get; } = new();
-        private static string logPath = MainWindow.Window().folders["gamehistory"] + "gamehistory.log";
+        private static string logPath = MainWindow.Window().Folders["gamehistory"] + "gamehistory.log";
         public GameHistory()
         {
             InitializeComponent();

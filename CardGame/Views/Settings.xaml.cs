@@ -34,25 +34,25 @@ namespace CardGame.Views
         public string SelectedTheme
         {
             get { return Properties.Settings.Default.Theme; }
-            set { SetSetting(SettingType.Theme, value); }
+            set { SetSetting(SettingType.THEME, value); }
         }
 
         public bool IsFullscreen
         {
-            get { return Properties.Settings.Default.isFullscreen; }
-            set { SetSetting(SettingType.Fullscreen, value); }
+            get { return Properties.Settings.Default.IsFullscreen; }
+            set { SetSetting(SettingType.FULLSCREEN, value); }
         }
 
         public double VolumeSFX
         {
             get { return Properties.Settings.Default.VolumeSFX; }
-            set { SetSetting(SettingType.VolumeSFX, value); }
+            set { SetSetting(SettingType.VOLUME_SFX, value); }
         }
 
         public double VolumeMusic
         {
             get { return Properties.Settings.Default.VolumeMusic; }
-            set { SetSetting(SettingType.VolumeMusic, value); }
+            set { SetSetting(SettingType.VOLUME_MUSIC, value); }
         }
 
         public Settings()
@@ -66,19 +66,19 @@ namespace CardGame.Views
         {
             switch (setting)
             {
-                case SettingType.Theme:
+                case SettingType.THEME:
                     Properties.Settings.Default.Theme = (string)value;
                     ThemeManager.SetTheme((string)value);
                     break;
-                case SettingType.VolumeSFX:
+                case SettingType.VOLUME_SFX:
                     Properties.Settings.Default.VolumeSFX = (double)value;
                     break;
-                case SettingType.VolumeMusic:
+                case SettingType.VOLUME_MUSIC:
                     Properties.Settings.Default.VolumeMusic = (double)value;
                     break;
-                case SettingType.Fullscreen:
-                    Properties.Settings.Default.isFullscreen = (bool)value;
-                    MainWindow.ToggleFullscreen((bool)value?FullscreenMode.Fullscreen:FullscreenMode.Windowed);
+                case SettingType.FULLSCREEN:
+                    Properties.Settings.Default.IsFullscreen = (bool)value;
+                    MainWindow.ToggleFullscreen((bool)value?FullscreenMode.FULLSCREEN:FullscreenMode.WINDOWED);
                     break;
                 default:
                     throw new ArgumentException("Invalid setting type");
@@ -104,15 +104,15 @@ namespace CardGame.Views
 
         public void MusicVolumeChanged(object sender, EventArgs e)
         {
-            MainWindow.Window().music?.Volume = Properties.Settings.Default.VolumeMusic;
+            MainWindow.Window().Music?.Volume = Properties.Settings.Default.VolumeMusic;
         }
 
         public enum SettingType
         {
-            Theme,
-            VolumeSFX,
-            VolumeMusic,
-            Fullscreen
+            THEME,
+            VOLUME_SFX,
+            VOLUME_MUSIC,
+            FULLSCREEN
         }
     }
 }

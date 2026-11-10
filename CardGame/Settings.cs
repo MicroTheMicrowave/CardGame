@@ -22,7 +22,7 @@ namespace CardGame.Properties {
                     ThemeManager.SetTheme((string)e.NewValue);
                     break;
                 case "isFullscreen":
-                    MainWindow.ToggleFullscreen((bool)e.NewValue ? FullscreenMode.Fullscreen : FullscreenMode.Windowed);
+                    MainWindow.ToggleFullscreen((bool)e.NewValue ? FullscreenMode.FULLSCREEN : FullscreenMode.WINDOWED);
                     break;
                 case "VolumeSFX":
                     // man sfx doesn't even exist yet
